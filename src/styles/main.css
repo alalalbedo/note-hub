@@ -9,6 +9,7 @@
 @import './display-settings.css';
 @import './categories.css';
 @import './layout-base.css';
+@import './minecraft-theme.css';
 
 @plugin '@tailwindcss/typography';
 

@@ -81,6 +81,20 @@ export const fontsList: FontDefinition[] = [
 		},
 		fallbacks: ["sans-serif"],
 	},
+	// ─── Minecraft 像素字体（本地，避免 Google Fonts 下载卡住）───
+	{
+		name: "Press Start 2P",
+		cssVariable: "--font-press-start",
+		provider: "local",
+		options: {
+			variants: [
+				{
+					src: ["./public/assets/fonts/PressStart2P.ttf"],
+				},
+			],
+		},
+		fallbacks: ["monospace"],
+	},
 ];
 
 // ─── 字体选择与区域覆盖 ─────────────────────────────────────
@@ -94,11 +108,11 @@ export const fontConfig: FontSelectionConfig = {
 	// 各区域独立字体设置（填写上方 fonts 中的 cssVariable，留空则使用全局 selected 字体）
 	// 例如：bannerTitleFont: "--font-inter", 表示主页横幅主标题使用 Inter 字体
 	// 主页横幅主标题字体
-	bannerTitleFont: "--font-zen-maru-gothic",
+	bannerTitleFont: "--font-press-start",
 	// 主页横幅副标题字体
 	bannerSubtitleFont: "--font-inter",
 	// 导航栏标题字体
-	navbarTitleFont: "",
+	navbarTitleFont: "--font-press-start",
 	// 代码块字体（用于代码高亮和等宽字体场景）
 	codeFont: "--font-jetbrains-mono",
 

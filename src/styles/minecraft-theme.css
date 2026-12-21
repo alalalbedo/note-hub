@@ -1,0 +1,106 @@
+/* ============================================================
+   Minecraft 像素方块主题
+   草绿配色 + 硬边方块 + 像素化渲染
+   ============================================================ */
+
+/* 圆角全部压平：Minecraft 没有圆角，一切都是方块 */
+:root {
+  --radius-sm: 0 !important;
+  --radius-md: 0 !important;
+  --radius-lg: 0 !important;
+  --radius-xl: 0 !important;
+  --radius-2xl: 0 !important;
+  --radius-3xl: 0 !important;
+  --radius-large: 0 !important;
+
+  /* 硬边方块阴影，替代柔和模糊阴影 */
+  --shadow-navbar: 4px 4px 0 rgba(0, 0, 0, 0.35) !important;
+  --shadow-button: 3px 3px 0 rgba(0, 0, 0, 0.3) !important;
+}
+
+/* 所有卡片、按钮、输入框压成方块 */
+.card,
+.card > *,
+button,
+.btn,
+input,
+textarea,
+select,
+a,
+img,
+.header,
+.navbar,
+#navbar,
+.vp-doc,
+.glass,
+[class*="card"],
+[class*="btn"] {
+  border-radius: 0 !important;
+}
+
+/* 卡片加草绿硬边框 + 像素阴影，像一个个方块 */
+.card,
+[class*="card"] {
+  border: 3px solid oklch(0.6 0.13 var(--hue)) !important;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.25) !important;
+}
+
+/* 卡片悬停：轻微位移，模拟方块被按下 */
+.card:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.28) !important;
+}
+
+/* 按钮：硬边 + 按下位移 */
+button,
+.btn,
+[class*="btn"] {
+  border: 2px solid oklch(0.55 0.13 var(--hue)) !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3) !important;
+  font-family: var(--font-press-start, monospace) !important;
+  font-size: 0.75em !important;
+  transition: transform 0.08s steps(2), box-shadow 0.08s steps(2) !important;
+}
+
+button:active,
+.btn:active {
+  transform: translate(3px, 3px) !important;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.3) !important;
+}
+
+/* 图片像素化渲染：壁纸、头像、封面保留像素颗粒感 */
+.banner img,
+.banner,
+[class*="banner"] img,
+[class*="wallpaper"],
+.avatar img,
+img[class*="avatar"] {
+  image-rendering: pixelated !important;
+  image-rendering: crisp-edges !important;
+}
+
+/* 页面背景加一层极淡的方块网格纹理，像草地/泥土方格 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(to right, oklch(0.85 0.04 var(--hue) / 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0.85 0.04 var(--hue) / 0.25) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* 打字机光标改成方块闪烁 */
+.typed-cursor,
+[class*="cursor"]::after {
+  font-family: monospace !important;
+}
+
+/* 导航链接悬停：底色高亮，像选中方块 */
+nav a:hover,
+.header a:hover {
+  background: oklch(0.85 0.1 var(--hue)) !important;
+}
