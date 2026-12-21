@@ -9,7 +9,8 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 	showInSidebar: true,
 
 	// 使用方式："meting" 使用 Meting API，"local" 使用本地音乐列表
-	mode: "meting",
+	// 用 local：网易云免费接口只能拿到 30 秒试听，本地文件是完整 3:32 版
+	mode: "local",
 
 	// 默认音量 (0-1)
 	volume: 0.7,
@@ -17,8 +18,8 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 	// 播放模式：'list'=列表循环, 'one'=单曲循环, 'random'=随机播放
 	playMode: "list",
 
-	// 是否显启用歌词
-	showLyrics: false,
+	// 是否显启用歌词（已有完整 LRC 歌词，开启）
+	showLyrics: true,
 
 	// 是否启用底部悬浮歌词（桌面端为三行歌词，移动端为一行歌词，播放时显示允许手动关闭，重新播放后会再次展示）
 	showFloatingLyrics: true,
@@ -42,9 +43,15 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 	},
 
 	// 本地音乐配置（当 mode 为 'local' 时使用）
-	// 音乐文件放 public/assets/music/，按下面格式添加：
-	// { name: "歌曲名", artist: "艺术家", url: "/assets/music/song.mp3", cover: "/assets/music/cover.jpg", lrc: "" }
 	local: {
-		playlist: [],
+		playlist: [
+			{
+				name: "world.execute(me);",
+				artist: "Mili",
+				url: "/assets/music/world-execute-me.m4a",
+				cover: "/assets/music/cover/world-execute-me.jpg",
+				lrc: "/assets/music/lrc/world-execute-me.lrc",
+			},
+		],
 	},
 };
