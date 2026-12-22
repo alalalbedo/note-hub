@@ -38,9 +38,10 @@ img,
   border-radius: 0 !important;
 }
 
-/* 卡片：无边框，只保留像素硬阴影 */
+/* 卡片：无边框，只保留像素硬阴影
+   仅作用于外层卡片容器，避免给标题、元数据、标签等内部元素误加硬阴影 */
 .card,
-[class*="card"] {
+.card-base {
   border: none !important;
   box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.18) !important;
 }
@@ -64,7 +65,7 @@ button,
 
 /* 全局清除主题自带的各种金色/彩色边框 */
 .card,
-[class*="card"],
+.card-base,
 button,
 .btn,
 [class*="btn"],
