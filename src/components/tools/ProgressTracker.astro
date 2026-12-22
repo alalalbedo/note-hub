@@ -1,0 +1,401 @@
+---
+// 进度统计小工具（博客原生组件，数据仅存本地浏览器）
+---
+
+<div class="pt-wrap" id="ptApp">
+  <div class="pt-head">
+    <div>
+      <h1 class="pt-title">进度统计</h1>
+      <p class="pt-sub" id="ptDateLabel"></p>
+    </div>
+    <div class="pt-head-right">
+      <div class="pt-clock">
+        <span>当前时间：<strong id="ptNow"></strong></span>
+        <span>距 24:00：<strong id="ptCountdown"></strong> 分钟</span>
+      </div>
+      <div class="pt-row pt-deadline-row">
+        <span class="pt-label">自定义截止：</span>
+        <input class="pt-field" id="ptDeadline" type="time" style="width:130px" aria-label="自定义截止时间">
+        <span id="ptDeadlineInfo" style="font-size:13px;color:var(--pt-muted);white-space:nowrap"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pt-row pt-goal-row">
+    <span class="pt-label">目标：</span>
+    <span class="pt-row" style="margin:0">
+      <input class="pt-field pt-target-field" id="ptTarget" type="number" min="1" step="1" inputmode="numeric">
+      <span class="pt-label">项</span>
+    </span>
+  </div>
+
+  <div class="pt-row pt-input-row">
+    <input class="pt-field" id="ptInput" placeholder="本次完成，可加法如 5+3" inputmode="decimal" autocomplete="off">
+    <button class="pt-action pt-action-primary" id="ptAdd" type="button">添加</button>
+  </div>
+  <p class="pt-msg" id="ptMsg" aria-live="polite"></p>
+
+  <div class="pt-stats">
+    <div class="pt-stat">
+      <span class="pt-stat-label">已完成</span>
+      <span class="pt-val" id="ptDone">0</span>
+    </div>
+    <div class="pt-stat">
+      <span class="pt-stat-label">剩余未完成</span>
+      <span class="pt-val" id="ptRemain">180</span>
+    </div>
+    <div class="pt-stat">
+      <span class="pt-stat-label">进度</span>
+      <span class="pt-val" id="ptPercent">0.0%</span>
+    </div>
+  </div>
+  <div class="pt-bar"><div class="pt-fill" id="ptFill"></div></div>
+
+  <div class="pt-section">
+    <div class="pt-section-head">
+      <h2>今日明细 <span id="ptCount" style="font-weight:400;color:var(--pt-muted)"></span></h2>
+      <div class="pt-actions">
+        <button class="pt-action pt-action-ghost" id="ptUndo" type="button">撤销</button>
+        <button class="pt-action pt-action-ghost pt-action-danger" id="ptClear" type="button">清空</button>
+      </div>
+    </div>
+    <ul class="pt-list" id="ptList"></ul>
+  </div>
+  <p class="pt-warn" id="ptStorageWarn" style="display:none">存储不可用，刷新后数据会丢失（可能处于无痕模式）。</p>
+</div>
+
+<style>
+  .pt-wrap {
+    --pt-ink: var(--btn-content);
+    --pt-muted: color-mix(in srgb, var(--btn-content) 62%, transparent);
+    --pt-line: var(--line-divider);
+    --pt-accent: var(--primary);
+    --pt-ok: #2e9e5b;
+    --pt-warn: #d93025;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    color: var(--pt-ink);
+    line-height: 1.5;
+  }
+  .pt-wrap *, .pt-wrap *::before, .pt-wrap *::after { box-sizing: border-box; }
+  .pt-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 12px 24px;
+    padding-bottom: 14px; margin-bottom: 18px;
+    border-bottom: 1px dashed var(--pt-line);
+  }
+  .pt-title { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
+  .pt-sub { font-size: 13px; color: var(--pt-muted); margin: 0; }
+  .pt-head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .pt-clock {
+    font-size: 13px; color: var(--pt-muted);
+    display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px 14px;
+  }
+  .pt-row { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+  .pt-deadline-row { margin: 0; }
+  .pt-goal-row { justify-content: space-between; }
+  .pt-input-row { gap: 10px; }
+  .pt-label { font-size: 15px; font-weight: 700; flex: 0 0 auto; }
+  .pt-val { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .pt-field {
+    font: inherit;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 2px solid var(--pt-ink);
+    background: var(--card-bg);
+    color: var(--pt-ink);
+    font-size: 16px !important;
+  }
+  .pt-field:focus { outline: 2px solid var(--pt-accent); outline-offset: 1px; }
+  .pt-target-field { flex: 0 0 auto; width: 100px; text-align: right; font-weight: 700; }
+  .pt-action {
+    cursor: pointer;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 700;
+    white-space: nowrap;
+    padding: 9px 18px;
+    border: 2px solid var(--pt-ink) !important;
+    box-shadow: 3px 3px 0 var(--pt-ink) !important;
+    color: var(--pt-ink);
+    background: var(--card-bg);
+    transform: none !important;
+  }
+  .pt-action:hover { background: color-mix(in srgb, var(--pt-accent) 12%, var(--card-bg)); }
+  .pt-action:active { transform: translate(2px, 2px) !important; box-shadow: 1px 1px 0 var(--pt-ink) !important; }
+  .pt-action-primary { background: var(--pt-accent); color: #fff; border-color: var(--pt-ink) !important; }
+  .pt-action-primary:hover { background: color-mix(in srgb, var(--pt-accent) 85%, #000); }
+  .pt-action-ghost { border-width: 1px !important; padding: 4px 8px; font-size: 12px !important; box-shadow: 2px 2px 0 var(--pt-ink) !important; }
+  .pt-action-danger:hover { color: var(--pt-warn); background: color-mix(in srgb, var(--pt-warn) 10%, var(--card-bg)); }
+  .pt-msg { min-height: 20px; font-size: 13px; color: var(--pt-warn); margin: 6px 0 0; }
+  .pt-msg.ok { color: var(--pt-ok); }
+  .pt-stats {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px; margin: 16px 0 12px;
+  }
+  .pt-stat {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 10px 14px;
+    border: 1px solid var(--pt-line);
+    background: color-mix(in srgb, var(--pt-accent) 5%, var(--card-bg));
+  }
+  .pt-stat-label { font-size: 13px; color: var(--pt-muted); font-weight: 700; }
+  .pt-bar {
+    height: 22px;
+    background: color-mix(in srgb, var(--pt-ink) 10%, var(--card-bg));
+    border: 2px solid var(--pt-ink);
+    overflow: hidden;
+  }
+  .pt-fill { height: 100%; width: 0; background: var(--pt-ok); transition: width .25s; }
+  .pt-fill.is-over { background: var(--pt-accent); }
+  .pt-section { margin-top: 22px; }
+  .pt-section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .pt-section-head h2 { font-size: 15px; margin: 0; }
+  .pt-actions { display: flex; gap: 6px; }
+  .pt-list { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+  .pt-list li {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--pt-line); font-size: 14px;
+  }
+  .pt-list li:last-child { border-bottom: none; }
+  .pt-item-left { display: flex; align-items: baseline; gap: 8px; }
+  .pt-item-amt { font-weight: 800; color: var(--pt-ok); font-variant-numeric: tabular-nums; }
+  .pt-item-time { font-size: 12px; color: var(--pt-muted); font-variant-numeric: tabular-nums; }
+  .pt-empty { font-size: 13px; color: var(--pt-muted); padding: 8px 0; }
+  .pt-warn { font-size: 12px; color: var(--pt-warn); margin-top: 10px; }
+  @media (max-width: 600px) {
+    .pt-head-right { align-items: flex-start; }
+    .pt-clock { justify-content: flex-start; }
+    .pt-stats { grid-template-columns: 1fr; gap: 8px; }
+    .pt-stat { flex-direction: row; align-items: center; justify-content: space-between; }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "progress-tracker:v1";
+  var DEFAULT_TARGET = 180;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    date: $("ptDateLabel"), target: $("ptTarget"), input: $("ptInput"), add: $("ptAdd"),
+    msg: $("ptMsg"), done: $("ptDone"), remain: $("ptRemain"), percent: $("ptPercent"),
+    fill: $("ptFill"), now: $("ptNow"), countdown: $("ptCountdown"),
+    deadline: $("ptDeadline"), deadlineInfo: $("ptDeadlineInfo"),
+    list: $("ptList"), count: $("ptCount"), undo: $("ptUndo"), clear: $("ptClear"),
+    warn: $("ptStorageWarn")
+  };
+
+  function dateKey(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function parseAmount(str) {
+    var s = str.trim();
+    if (!s || !/^\d+(?:\.\d+)?(?:\s*\+\s*\d+(?:\.\d+)?)*$/.test(s)) return null;
+    var parts = s.split("+").map(function (p) { return Number(p.trim()); });
+    if (parts.some(function (n) { return !isFinite(n); })) return null;
+    var sum = parts.reduce(function (a, b) { return a + b; }, 0);
+    return sum > 0 && sum <= 100000 ? sum : null;
+  }
+  function fmt(n) {
+    return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+  }
+  function showMsg(text, isOk) {
+    el.msg.textContent = text;
+    el.msg.className = "pt-msg" + (isOk ? " ok" : "");
+  }
+
+  var state = { date: dateKey(new Date()), target: DEFAULT_TARGET, deadline: "", items: [] };
+  var storageOk = true;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var data = JSON.parse(raw);
+        if (data && typeof data === "object") {
+          if (typeof data.target === "number" && data.target > 0) state.target = data.target;
+          if (typeof data.deadline === "string" && /^\d{2}:\d{2}$/.test(data.deadline)) state.deadline = data.deadline;
+          if (Array.isArray(data.items)) {
+            state.items = data.items.filter(function (it) {
+              return it && typeof it.amount === "number" && isFinite(it.amount) && it.amount > 0;
+            });
+          }
+          // 跨天：只保留目标，清空记录
+          if (data.date !== state.date) {
+            state.items = [];
+            storageOk = save();
+          }
+        }
+      } else {
+        storageOk = save();
+      }
+    } catch (e) {
+      storageOk = false;
+    }
+    el.warn.style.display = storageOk ? "none" : "block";
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      return true;
+    } catch (e) {
+      storageOk = false;
+      el.warn.style.display = "block";
+      return false;
+    }
+  }
+  function total() {
+    return state.items.reduce(function (a, b) { return a + b.amount; }, 0);
+  }
+  function render() {
+    var done = total();
+    var remain = Math.max(0, state.target - done);
+    var pct = state.target > 0 ? (done / state.target) * 100 : 0;
+    el.date.textContent = state.date + " · 数据自动保存在本机浏览器";
+    el.target.value = state.target;
+    el.deadline.value = state.deadline;
+    el.done.textContent = fmt(done);
+    el.remain.textContent = fmt(remain);
+    el.percent.textContent = pct.toFixed(1) + "%";
+    el.fill.style.width = Math.min(100, pct) + "%";
+    el.fill.className = "pt-fill" + (pct > 100 ? " is-over" : "");
+    el.count.textContent = "(" + state.items.length + " 笔)";
+
+    var frag = document.createDocumentFragment();
+    if (!state.items.length) {
+      var empty = document.createElement("li");
+      empty.className = "pt-empty";
+      empty.textContent = "暂无记录，添加第一笔完成量吧";
+      frag.appendChild(empty);
+    } else {
+      state.items.slice().reverse().forEach(function (it) {
+        var li = document.createElement("li");
+        var left = document.createElement("span");
+        left.className = "pt-item-left";
+        var amt = document.createElement("span");
+        amt.className = "pt-item-amt";
+        amt.textContent = "+" + fmt(it.amount);
+        var time = document.createElement("span");
+        time.className = "pt-item-time";
+        time.textContent = it.time || "";
+        left.appendChild(amt);
+        left.appendChild(time);
+        var del = document.createElement("button");
+        del.className = "pt-action pt-action-ghost pt-action-danger";
+        del.type = "button";
+        del.textContent = "删";
+        del.setAttribute("data-id", String(it.id));
+        li.appendChild(left);
+        li.appendChild(del);
+        frag.appendChild(li);
+      });
+    }
+    el.list.innerHTML = "";
+    el.list.appendChild(frag);
+  }
+  function tickClock() {
+    var now = new Date();
+    // 跨天自动开新的一天
+    if (dateKey(now) !== state.date) {
+      state.date = dateKey(now);
+      state.items = [];
+      save();
+      render();
+      showMsg("新的一天，记录已重置", true);
+    }
+    el.now.textContent = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
+    var midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    el.countdown.textContent = Math.ceil((midnight - now) / 60000);
+
+    if (state.deadline) {
+      var parts = state.deadline.split(":");
+      var end = new Date(now);
+      end.setHours(Number(parts[0]), Number(parts[1]), 0, 0);
+      var leftMin = Math.max(0, Math.ceil((end - now) / 60000));
+      el.deadlineInfo.textContent = leftMin > 0 ? "距 " + state.deadline + "：" + leftMin + " 分钟" : state.deadline + " 已过";
+    } else {
+      el.deadlineInfo.textContent = "";
+    }
+  }
+  function add() {
+    var v = parseAmount(el.input.value);
+    if (v === null) {
+      showMsg("请输入正数，或加法如 5+3");
+      return;
+    }
+    var now = new Date();
+    state.items.push({
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      amount: v,
+      time: pad2(now.getHours()) + ":" + pad2(now.getMinutes())
+    });
+    save();
+    render();
+    el.input.value = "";
+    el.input.focus();
+    showMsg("已添加 +" + fmt(v), true);
+  }
+
+  el.add.addEventListener("click", add);
+  el.input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); add(); }
+  });
+  el.target.addEventListener("change", function () {
+    var v = Number(el.target.value);
+    if (!isFinite(v) || v <= 0 || v > 100000) {
+      showMsg("目标需为大于 0 的数字");
+      el.target.value = state.target;
+      return;
+    }
+    state.target = v;
+    save();
+    render();
+    showMsg("目标已更新", true);
+  });
+  el.deadline.addEventListener("change", function () {
+    state.deadline = /^\d{2}:\d{2}$/.test(el.deadline.value) ? el.deadline.value : "";
+    save();
+    tickClock();
+  });
+  el.undo.addEventListener("click", function () {
+    if (!state.items.length) return;
+    state.items.pop();
+    save();
+    render();
+    showMsg("已撤销最后一笔", true);
+  });
+  el.clear.addEventListener("click", function () {
+    if (!state.items.length) return;
+    if (!confirm("确定清空今日全部记录？")) return;
+    state.items = [];
+    save();
+    render();
+    showMsg("已清空", true);
+  });
+  el.list.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-id]");
+    if (!btn) return;
+    var id = btn.getAttribute("data-id");
+    state.items = state.items.filter(function (it) { return String(it.id) !== id; });
+    save();
+    render();
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === KEY) { load(); render(); }
+  });
+
+  load();
+  render();
+  tickClock();
+  setInterval(tickClock, 1000);
+})();
+</script>

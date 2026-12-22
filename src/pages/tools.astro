@@ -1,0 +1,15 @@
+---
+import ProgressTracker from "@/components/tools/ProgressTracker.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+
+const title = "小工具";
+const description = "自用的进度统计等小工具集合";
+---
+
+<MainGridLayout title={title} description={description}>
+  <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
+    <div class="card-base z-10 px-4 sm:px-9 py-6 relative w-full">
+      <ProgressTracker />
+    </div>
+  </div>
+</MainGridLayout>

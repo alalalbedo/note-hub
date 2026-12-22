@@ -82,9 +82,9 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		],
 	});
 
-	// 关于及其子菜单
+	// 更多及其子菜单
 	links.push({
-		name: "关于",
+		name: "更多",
 		url: "#",
 		icon: "material-symbols:info",
 		children: [
@@ -94,6 +94,15 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 			// 关于页面
 			LinkPresets.About,
 		],
+	});
+
+	// 其它（下拉小工具等）
+	links.push({
+		name: "其它",
+		url: "#",
+		icon: "material-symbols:more-horiz",
+		keepDropdown: true,
+		children: [LinkPresets.Tools],
 	});
 
 	// 自定义导航栏链接（需要时按下面格式添加你自己的链接）
@@ -211,6 +220,11 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		url: "/myanimelist/",
 		icon: "material-symbols:menu-book",
 		pageKey: "mal",
+	},
+	Tools: {
+		name: "小工具",
+		url: "/tools/",
+		icon: "material-symbols:build-circle-rounded",
 	},
 	Sponsor: {
 		name: "打赏",
