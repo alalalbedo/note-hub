@@ -44,8 +44,10 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 		// 背景视频播放地址
 		// 支持单个视频路径（字符串）或多个视频循环（数组，参考上面壁纸配置）
 		// 支持远程视频URL，本地视频请放在 public/assets/videos/ 目录下
-		// 用 BASE_URL 拼接，兼容 /note-hub/ base 路径，本地和线上都能正确加载
-		playerUrl: `${import.meta.env.BASE_URL}assets/videos/albedo-bg.mp4`,
+		// 注意：此文件会被 build 阶段的纯 Node 脚本（tsx）直接 import，
+		// Node 环境没有 Vite 注入的 import.meta.env，必须用硬编码的带 base 路径。
+		// 本地预览和线上 GitHub Pages 的 base 均为 /note-hub/，因此此处两者都正确。
+		playerUrl: "/note-hub/assets/videos/albedo-bg.mp4",
 	},
 	// 横幅壁纸和全屏壁纸共享配置
 	common: {

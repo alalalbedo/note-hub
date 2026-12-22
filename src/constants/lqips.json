@@ -23,5 +23,6 @@
   "src:assets/images/DesktopWallpaper/mc-desktop.avif": "88b8e784b5ea8d874c",
   "src:assets/images/logo/mc-logo.png": "528934497c2e524f26",
   "src:assets/images/MobileWallpaper/mc-mobile.avif": "7db6c779b0cc818343",
-  "src:content/posts/cover.avif": "88b8e784b5ea8d874c"
+  "src:content/posts/cover.avif": "88b8e784b5ea8d874c",
+  "public:assets/images/mc-avatar.avif": "d6d8e2dcdde6c2c3ce"
 }
