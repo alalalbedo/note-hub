@@ -10,8 +10,11 @@ description: "与优秀的朋友们一起成长"
 export const site = {
   name: "Albedo",
   desc: "记录技术、生活与思考。",
-  url: "https://github.com/alalalbedo",
-  avatar: "/favicon/mc-32.png",
+  url: "https://alalalbedo.github.io/note-hub/",
+  // 显示用本地路径（带 base，本地预览和线上都能加载）
+  avatar: `${import.meta.env.BASE_URL}assets/images/mc-avatar.avif`,
+  // 给访客复制的完整地址（可跨域填到他们自己的友链页）
+  avatarUrl: "https://alalalbedo.github.io/note-hub/assets/images/mc-avatar.avif",
   email: "",
 };
 
@@ -57,7 +60,7 @@ export const notes = [
             { label: "站点名称", value: site.name },
             { label: "站点描述", value: site.desc },
             { label: "站点链接", value: site.url },
-            { label: "头像链接", value: site.avatar },
+            { label: "头像链接", value: site.avatarUrl },
           ].map((item) => (
             <div class="flex items-center justify-between gap-2 rounded-lg bg-black/5 dark:bg-white/5 px-3 py-2">
               <div class="min-w-0">

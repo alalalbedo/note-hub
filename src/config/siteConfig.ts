@@ -42,10 +42,10 @@ const pages = resolvePageToggles({
 
 export const siteConfig: SiteConfig = {
 	// 站点标题
-	title: "Albedo 的博客",
+	title: "Albedo Blog",
 
 	// 站点副标题
-	subtitle: "记录技术与生活",
+	subtitle: "Keep On Going, Never Give Up",
 
 	// 站点 URL（部署后改成你的真实域名）
 	site_url: "https://alalalbedo.github.io/note-hub/",

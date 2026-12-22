@@ -52,6 +52,13 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 				cover: "/assets/music/cover/world-execute-me.jpg",
 				lrc: "/assets/music/lrc/world-execute-me.lrc",
 			},
+			{
+				name: "迷途羔羊",
+				artist: "张震岳/大渊(顽童MJ116)",
+				url: "/assets/music/迷途羔羊.mp3",
+				cover: "/assets/music/cover/迷途羔羊.jpg",
+				lrc: "/assets/music/lrc/迷途羔羊.lrc",
+			},
 		],
 	},
 };
