@@ -1,7 +1,7 @@
 ---
 import Live2DWidget from "@components/features/Live2DWidget.astro";
-
 import SpineModel from "@components/features/SpineModel.astro";
+import WelcomeToast from "@components/features/WelcomeToast.astro"; //欢迎提示组件
 import Footer from "@components/layout/Footer.astro";
 import HeaderTopRow from "@components/layout/HeaderTopRow.astro";
 import NavMenuPanel from "@components/layout/NavMenuPanel.astro";
@@ -16,6 +16,7 @@ import {
 	navbarMode,
 	sidebarLayoutConfig,
 	siteConfig,
+	spineModelConfig,
 } from "@/config";
 import { getBannerVisibilityState } from "@/utils/banner-visibility-utils";
 import { getBackgroundImages, isHomePage } from "@/utils/layout-utils";
@@ -24,6 +25,7 @@ import { getEffectiveSidebarState } from "@/utils/sidebar-effective-utils";
 import Layout from "./Layout.astro";
 
 import "@/styles/expressive-code.css";
+import "@/styles/home-card-decor.css";
 
 interface Props {
 	title?: string;
@@ -32,10 +34,14 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
 	postCoverImage?: string;
+	postPublished?: Date;
+	postUpdated?: Date;
 	ogImageWidth?: number;
 	ogImageHeight?: number;
 	ogImageAlt?: string;
 	postCategory?: string;
+	/** 是否为文章列表页（首页 / 分页 / 分类等），影响卡片背景装饰等列表页专属样式 */
+	isPostListPage?: boolean;
 	headings?: MarkdownHeading[];
 	encrypted?: boolean;
 	bannerPostMeta?: {
@@ -58,10 +64,13 @@ const {
 	setOGTypeArticle,
 	postSlug,
 	postCoverImage,
+	postPublished,
+	postUpdated,
 	ogImageWidth,
 	ogImageHeight,
 	ogImageAlt,
 	postCategory,
+	isPostListPage,
 	headings = [],
 	encrypted = false,
 	bannerPostMeta,
@@ -93,12 +102,13 @@ const {
 } = sidebar;
 ---
 
-<Layout title={title} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug} postCoverImage={postCoverImage} ogImageWidth={ogImageWidth} ogImageHeight={ogImageHeight} ogImageAlt={ogImageAlt} hasWallpaper={hasWallpaper}>
+<Layout title={title} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug} postCoverImage={postCoverImage} postPublished={postPublished} postUpdated={postUpdated} ogImageWidth={ogImageWidth} ogImageHeight={ogImageHeight} ogImageAlt={ogImageAlt} hasWallpaper={hasWallpaper} isPostListPage={isPostListPage}>
 
 <slot slot="head" name="head" />
 <HeaderTopRow navbarMode={navbarMode} navbarWidthFull={navbarWidthFull} />
 
 <WallpaperSection state={banner} backgroundImages={backgroundImages} title={title} bannerPostMeta={bannerPostMeta} />
+
 
 <!-- Main content -->
 <div id="content-panel" class="content-panel absolute w-full z-30 pointer-events-none">
@@ -163,7 +173,7 @@ const {
 
         </div>
 
-        <SpineModel></SpineModel>
+        {spineModelConfig.enable && <SpineModel />}
         {live2dWidgetConfig.enable && <Live2DWidget config={live2dWidgetConfig} />}
 
         {/* 页脚宽度跨「侧栏 + 内容栏」，故在 #content-column 之外；又在 Swup 容器之外，
@@ -173,6 +183,9 @@ const {
 </div>
 
 <FloatingControls headings={headings} encrypted={encrypted} />
+
+{/* 首页欢迎提示弹窗：SSR 按首页门控，非首页不下发该脚本（组件内仍有 pathname 兜底判断） */}
+{isHomePageCheck && <WelcomeToast />}
 
 <!-- 移动端导航抽屉：渲染为 <body> 直系子元素，脱离导航栏的 transform 包含块才能铺满视口 -->
 <NavMenuPanel links={resolveNavMenuLinks()} />

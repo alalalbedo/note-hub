@@ -9,6 +9,7 @@ type PostData = {
 	updated?: Date;
 	draft: boolean;
 	description: string;
+	descriptionSource?: "manual" | "ai";
 	image: string;
 	tags: string[];
 	category: string | null;
@@ -67,6 +68,7 @@ const postsCollection: ContentCollection<PostData> = defineCollection({
 		updated: z.date().optional(),
 		draft: z.boolean().optional().default(false),
 		description: z.string().optional().default(""),
+		descriptionSource: z.enum(["manual", "ai"]).optional(),
 		image: z.string().optional().default(""),
 		tags: z.array(z.string()).optional().default([]),
 		category: z.string().optional().nullable().default(""),
@@ -105,6 +107,63 @@ const dynamicCollection: ContentCollection<DynamicData> = defineCollection({
 	}),
 });
 
+const placesCollection = defineCollection({
+	loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/places" }),
+	schema: z.object({
+		date: z.coerce.date(),
+		endDate: z.coerce.date().optional(),
+		province: z.string(),
+		city: z.string().optional().default(""),
+		district: z.string().optional().default(""),
+		experience: z.string().optional().default(""),
+		visitCount: z.number().optional().default(1),
+		source: z.enum(["manual", "timeline"]).optional().default("manual"),
+		timelineId: z.string().optional(),
+		category: z.string().optional(),
+		lat: z.number().optional(),
+		lng: z.number().optional(),
+		/** 足迹照片（URL 列表），点击地图点位时轮播展示 */
+		images: z.array(z.string()).optional().default([]),
+		/** 可选外链（如游记文章）；YAML 中 `link:` 留空会被解析为 null，此处归一化为 undefined */
+		link: z
+			.string()
+			.nullish()
+			.transform((v) => v ?? undefined),
+	}),
+});
+
+const ziyuanCollection = defineCollection({
+	loader: glob({ pattern: "**/*.md", base: "./src/content/ziyuan" }),
+	schema: z.union([
+		z.object({
+			title: z.string(),
+			content: z.string(),
+			closable: z.boolean().optional().default(true),
+			link: z
+				.object({
+					enable: z.boolean().optional().default(true),
+					text: z.string(),
+					url: z.string(),
+					external: z.boolean().optional().default(false),
+				})
+				.optional(),
+			quotes: z.undefined().optional(),
+		}),
+		z.object({
+			title: z.string(),
+			quotes: z.array(
+				z.object({
+					text: z.string(),
+					author: z.string(),
+				})
+			),
+			content: z.undefined().optional(),
+			closable: z.undefined().optional(),
+			link: z.undefined().optional(),
+		}),
+	]),
+});
+
 const projectsCollection: ContentCollection<ProjectData> = defineCollection({
 	loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
 	schema: z.object({
@@ -134,10 +193,14 @@ export const collections: {
 	dynamic: typeof dynamicCollection;
 	posts: typeof postsCollection;
 	spec: typeof specCollection;
+	places: typeof placesCollection;
+	ziyuan: typeof ziyuanCollection;
 	projects: typeof projectsCollection;
 } = {
 	dynamic: dynamicCollection,
 	posts: postsCollection,
 	spec: specCollection,
+	places: placesCollection,
+	ziyuan: ziyuanCollection,
 	projects: projectsCollection,
 };

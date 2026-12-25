@@ -1,0 +1,144 @@
+---
+import WidgetLayout from "@/components/common/WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const { class: className, style } = Astro.props;
+---
+
+<WidgetLayout name="📅 今天是什么日子" id="festival-widget" class={className} style={style}>
+	<div class="festival-content" id="festival-content">
+		<div class="festival-line">正在获取今天日期...</div>
+	</div>
+</WidgetLayout>
+
+<style>
+	.festival-content {
+		padding: 0.25rem 0.5rem 0.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+	.festival-line {
+		font-size: 0.9rem;
+		line-height: 1.5;
+		color: var(--content-text);
+	}
+	.festival-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-size: 0.95rem;
+		font-weight: 700;
+		color: var(--primary);
+	}
+	.festival-sub {
+		font-size: 0.78rem;
+		color: var(--content-meta);
+	}
+	:global(html.dark) .festival-line {
+		color: #f5f5f5;
+	}
+</style>
+
+<script is:inline>
+	(function () {
+		const solarFestivals = {
+			"1-1": { name: "元旦", emoji: "🎍", wish: "新年快乐！" },
+			"2-14": { name: "情人节", emoji: "💝", wish: "情人节快乐！" },
+			"3-8": { name: "妇女节", emoji: "🌷", wish: "妇女节快乐！" },
+			"3-12": { name: "植树节", emoji: "🌱", wish: "一起种下绿色吧" },
+			"4-1": { name: "愚人节", emoji: "🤪", wish: "愚人节快乐！小心被整" },
+			"5-1": { name: "劳动节", emoji: "🛠️", wish: "劳动节快乐！" },
+			"5-4": { name: "青年节", emoji: "⚡", wish: "青年节快乐！" },
+			"6-1": { name: "儿童节", emoji: "🎈", wish: "儿童节快乐！" },
+			"7-1": { name: "建党节", emoji: "🚩", wish: "建党节" },
+			"8-1": { name: "建军节", emoji: "🎖️", wish: "建军节" },
+			"9-10": { name: "教师节", emoji: "📚", wish: "教师节快乐！" },
+			"10-1": { name: "国庆节", emoji: "🇨🇳", wish: "国庆节快乐！" },
+			"10-31": { name: "万圣夜", emoji: "🎃", wish: "万圣节快乐！" },
+			"11-11": { name: "双十一", emoji: "🛒", wish: "双十一快乐" },
+			"12-24": { name: "平安夜", emoji: "🍎", wish: "平安夜快乐！" },
+			"12-25": { name: "圣诞节", emoji: "🎄", wish: "圣诞节快乐！" },
+			"12-31": { name: "跨年夜", emoji: "🎆", wish: "跨年夜快乐，迎接新一年！" },
+		};
+
+		const lunarFestivals = {
+			"1-1": { name: "春节", emoji: "🧧", wish: "新春快乐！" },
+			"1-15": { name: "元宵节", emoji: "🏮", wish: "元宵节快乐！" },
+			"2-2": { name: "龙抬头", emoji: "🐉", wish: "龙抬头" },
+			"5-5": { name: "端午节", emoji: "🎋", wish: "端午节快乐！" },
+			"7-7": { name: "七夕节", emoji: "💞", wish: "七夕节快乐！" },
+			"7-15": { name: "中元节", emoji: "🕯️", wish: "中元节" },
+			"8-15": { name: "中秋节", emoji: "🥮", wish: "中秋节快乐！" },
+			"9-9": { name: "重阳节", emoji: "🍂", wish: "重阳节快乐！" },
+			"12-8": { name: "腊八节", emoji: "🥣", wish: "腊八节快乐！" },
+		};
+
+		const weekDays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+		function getLunarKey(date) {
+			try {
+				const parts = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", {
+					month: "numeric",
+					day: "numeric",
+				}).formatToParts(date);
+				const month = parts.find((p) => p.type === "month")?.value || "";
+				const day = parts.find((p) => p.type === "day")?.value || "";
+				const m = month.replace(/月$/, "");
+				const map = { 正: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 冬: 11, 腊: 12 };
+				const num = /^\d+$/.test(m) ? Number(m) : map[m] || map[m.replace(/^(闰)/, "")];
+				return num ? `${num}-${Number(day)}` : "";
+			} catch (e) {
+				return "";
+			}
+		}
+
+		function nextFestival(now) {
+			const y = now.getFullYear();
+			const today = new Date(y, now.getMonth(), now.getDate()).getTime();
+			const list = Object.entries(solarFestivals).map(([k, v]) => {
+				const [m, d] = k.split("-").map(Number);
+				return { m, d, date: new Date(y, m - 1, d).getTime(), ...v };
+			});
+			list.sort((a, b) => a.date - b.date);
+			const found = list.find((x) => x.date > today);
+			if (found) return { ...found, days: Math.round((found.date - today) / 86400000) };
+			const first = list[0];
+			const nextYear = new Date(y + 1, first.m - 1, first.d).getTime();
+			return { ...first, days: Math.round((nextYear - today) / 86400000) };
+		}
+
+		function render() {
+			const el = document.getElementById("festival-content");
+			if (!el) return;
+			const now = new Date();
+			const key = `${now.getMonth() + 1}-${now.getDate()}`;
+			const lunarKey = getLunarKey(now);
+			const festival = solarFestivals[key] || lunarFestivals[lunarKey];
+			const dateLine = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 · ${weekDays[now.getDay()]}`;
+
+			const start = new Date(now.getFullYear(), 0, 1).getTime();
+			const end = new Date(now.getFullYear() + 1, 0, 1).getTime();
+			const percent = (((now.getTime() - start) / (end - start)) * 100).toFixed(1);
+
+			if (festival) {
+				el.innerHTML =
+					`<div class="festival-badge">${festival.emoji} ${festival.name} · ${festival.wish}</div>` +
+					`<div class="festival-sub">${dateLine} · 今年已过 ${percent}%</div>`;
+			} else {
+				const next = nextFestival(now);
+				el.innerHTML =
+					`<div class="festival-line">✨ 今天没有特别节日，好好过每一天</div>` +
+					`<div class="festival-sub">${dateLine} · 距 ${next.emoji} ${next.name} 还有 ${next.days} 天 · 今年已过 ${percent}%</div>`;
+			}
+		}
+
+		render();
+		document.addEventListener("swup:contentReplaced", render);
+		document.addEventListener("firefly:page:loaded", render);
+	})();
+</script>

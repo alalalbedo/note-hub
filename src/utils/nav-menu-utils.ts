@@ -19,7 +19,7 @@ export function resolveNavMenuLinks(): NavBarLink[] {
 		const filteredChildren = link.children.filter(isPageEnabled);
 
 		if (filteredChildren.length === 0) return null;
-		if (filteredChildren.length === 1 && !link.keepDropdown) return filteredChildren[0];
+		if (filteredChildren.length === 1) return filteredChildren[0];
 		return { ...link, children: filteredChildren };
 	}
 

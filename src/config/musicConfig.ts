@@ -1,4 +1,17 @@
-import type { MusicPlayerConfig } from "../types/musicConfig";
+import type { MusicPlayerConfig, MusicVisualizerConfig } from "../types/musicConfig";
+
+// 音乐可视化配置
+export const musicVisualizerConfig: MusicVisualizerConfig = {
+	amplitude: 1.5,
+	smoothing: 0.8,
+	fftSize: 256,
+	gridSize: 64,
+	rotationSpeed: 0.2,
+	background: {
+		dark: "#0a0a15",
+		light: "#ffffff",
+	},
+};
 
 // 音乐播放器配置
 export const musicPlayerConfig: MusicPlayerConfig = {

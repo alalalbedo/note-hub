@@ -7,8 +7,16 @@
 @import './custom-scrollbar.css';
 @import './tags.css';
 @import './display-settings.css';
+@import './texture.css';
 @import './categories.css';
+@import './mouse.css';
+@import './typewriter-cursor.css';
 @import './layout-base.css';
+@import './themes/animal-island.css';
+@import './themes/spring-festival.css';
+@import './themes/spring-lanterns.css';
+@import './themes/no-glass.css';
+@import './animal-sidebar.css';
 @import './minecraft-theme.css';
 
 @plugin '@tailwindcss/typography';
@@ -248,6 +256,17 @@ html {
         opacity: 0;
     }
 
+    /* 头像使用不透明白底，避免浅色插画与半透明卡片/暗色遮罩混在一起 */
+    .avatar-surface {
+        background-color: #fff;
+    }
+    .avatar-surface > .lqip-placeholder {
+        background: #fff !important;
+    }
+    .avatar-surface > .transition {
+        background-color: transparent !important;
+    }
+
 
     /* 开启边框和阴影效果时的样式 */
     .enable-card-border .card-base {
@@ -386,7 +405,9 @@ html {
         @apply top-21 rounded-(--radius-large) overflow-hidden bg-(--card-bg) transition-colors duration-150 shadow-xl border border-black/5 dark:border-white/10
     }
     .float-panel-closed {
-        @apply -translate-y-1 opacity-0 pointer-events-none
+        @apply -translate-y-1 opacity-0 pointer-events-none;
+        /* 关闭态彻底移出可访问性与文本提取范围；带 transition-all 的面板仍会先淡出再隐藏 */
+        visibility: hidden;
     }
     .float-panel-closed * {
         @apply pointer-events-none
@@ -483,7 +504,10 @@ html {
     }
 
     .dropdown-content {
-        @apply bg-(--card-bg) rounded-(--radius-large) shadow-xl border border-black/5 dark:border-white/10 py-2 min-w-48
+        /* relative：作为玻璃层 ::before 与高亮指示器的定位包含块。
+           top-0 抵消 .float-panel 基类的 top-21 —— 静态定位时 top 不生效，
+           改为 relative 后若不归零会把整个面板推下 84px，导致高亮椭圆与菜单项错位 */
+        @apply relative top-0 bg-(--card-bg) rounded-(--radius-large) shadow-xl border border-black/5 dark:border-white/10 py-2 min-w-48
         opacity-0 translate-y-[-8px] transition-[opacity,translate,background-color,border-color] duration-200 ease-out;
     }
 

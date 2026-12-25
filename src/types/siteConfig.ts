@@ -40,6 +40,7 @@ export type SiteConfig = {
 
 	themeColor: {
 		hue: number;
+		fixed?: boolean; // 是否对访问者隐藏主题色选择器
 		defaultMode?: LIGHT_DARK_MODE; // 默认模式：浅色、深色或跟随系统
 	};
 
@@ -91,12 +92,33 @@ export type SiteConfig = {
 		sponsor: boolean; // 打赏页面开关
 		guestbook: boolean; // 留言板页面开关
 		bangumi: boolean;
-		vndb: boolean;
-		mal: boolean; // MyAnimeList 页面开关
+		vndb: boolean; // VNDB 页面开关
 		gallery: boolean; // 相册页面开关
+		devices: boolean;
+		projects: boolean;
+		timeline: boolean;
+		skills: boolean;
+		anime: boolean; // 追番页面开关
+		mal: boolean; // MyAnimeList 页面开关
 		bilibili: boolean; // 哔哩哔哩追番页面开关
 		dynamic: boolean; // 动态页面开关
-		projects: boolean; // 项目展示页开关
+		music: boolean;
+		// 足迹地图页面开关
+		places: boolean;
+	};
+
+	// 足迹地图配置（高德地图）
+	placesMap?: {
+		// 高德 Web 端 JS API Key
+		amapKey: string;
+		// 高德安全密钥
+		amapSecurityJsCode: string;
+		// 站点主人位置（地图初始中心和标记点）
+		ownerLocation: {
+			lng: number; // 经度
+			lat: number; // 纬度
+			label: string; // 位置标签文字
+		};
 	};
 
 	// 分类导航栏开关
@@ -115,6 +137,9 @@ export type SiteConfig = {
 	postListLayout: {
 		defaultMode: "list" | "grid"; // 默认布局模式：list=列表模式，grid=网格模式
 		mobileDefaultMode?: "list" | "grid"; // 移动端默认布局模式（视口宽度<780px时使用），不设置则跟随 defaultMode
+		allowSwitch: boolean; // 是否允许用户切换布局
+		allowCoverSwitch: boolean; // 是否允许用户切换文章封面图显示
+		showCover: boolean; // 是否在文章列表中显示封面图
 		// 列表模式下封面图的位置："right"=右侧（默认），"left"=左侧。网格模式封面固定在顶部，不受此项影响
 		coverPosition?: "left" | "right";
 		descriptionLines?: number; // 文章简介显示行数，设为 0 则不截断，默认 2
@@ -162,6 +187,8 @@ export type SiteConfig = {
 		outdatedThreshold?: number;
 		// 是否显示文章页的分享按钮
 		share: boolean;
+		// 是否显示文章页的分享海报生成按钮
+		sharePoster: boolean;
 		// 是否显示上一篇/下一篇文章导航
 		postNavigation: boolean;
 		// 是否显示相关文章推荐
@@ -221,6 +248,16 @@ export type SiteConfig = {
 	// 分页配置
 	pagination: {
 		postsPerPage: number; // 每页显示的文章数量
+	};
+
+	// 音乐配置
+	music?: {
+		playlists?: {
+			id: string;
+			name: string;
+			server?: string;
+			type?: string;
+		}[];
 	};
 
 	// 图片优化配置

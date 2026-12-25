@@ -1,9 +1,10 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { getCategoryUrl } from "@utils/url-utils";
+import { getCategoryUrl, getPostUrlBySlug } from "@utils/url-utils";
+import { siteConfig } from "@/config/siteConfig";
+import type { UserSubjectCollection } from "@/types/bangumi";
 
-// // Retrieve posts and sort them by publication date
 async function getRawSortedPosts() {
 	const allBlogPosts = await getCollection("posts", ({ data }) => {
 		return import.meta.env.PROD ? data.draft !== true : true;
@@ -157,12 +158,14 @@ export type Tag = {
 };
 
 export async function getTagList(): Promise<Tag[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
+	// 计数只统计文章：标签点击后进入 /archive/?tag=，该页只列出文章，
+	// 若把说说（moments / 远程说说）的标签也计入，会出现「计数 > 0 但列表为 0」的不一致。
+	const allBlogPosts = await getCollection("posts", ({ data }) => {
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
 
 	const countMap: { [key: string]: number } = {};
-	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
+	allBlogPosts.forEach((post) => {
 		post.data.tags.forEach((tag: string) => {
 			if (!countMap[tag]) countMap[tag] = 0;
 			countMap[tag]++;
@@ -175,6 +178,113 @@ export async function getTagList(): Promise<Tag[]> {
 	});
 
 	return keys.map((key) => ({ name: key, count: countMap[key] }));
+}
+
+export interface ArchiveItem {
+	id: string;
+	type: "post" | "bangumi";
+	link?: string;
+	data: {
+		title: string;
+		published: Date;
+		tags: string[];
+		category?: string | null;
+	};
+}
+
+// 获取 Bangumi 数据的辅助函数
+async function fetchBangumiArchiveData(): Promise<ArchiveItem[]> {
+	const bangumiConfig = siteConfig.bangumi;
+	if (!bangumiConfig) return [];
+
+	const username = bangumiConfig.userId;
+	const apiUrl = bangumiConfig.apiUrl || "https://api.bangumi.one";
+
+	// 检查是否已配置用户ID
+	if (!username || username === "you-user-id" || username.trim() === "") {
+		console.log("[Archive] Bangumi 用户ID未配置，跳过获取");
+		return [];
+	}
+
+	// 分类映射
+	const categoryMap: Record<string, { name: string; subjectType: number }> = {
+		anime: { name: i18n(I18nKey.bangumiCategoryAnime), subjectType: 2 },
+		book: { name: i18n(I18nKey.bangumiCategoryBook), subjectType: 1 },
+		music: { name: i18n(I18nKey.bangumiCategoryMusic), subjectType: 3 },
+		game: { name: i18n(I18nKey.bangumiCategoryGame), subjectType: 4 },
+	};
+
+	const subjectBaseUrl =
+		bangumiConfig.subjectBaseUrl || "https://bangumi.one/subject/";
+	const bangumiItems: ArchiveItem[] = [];
+
+	for (const [key, info] of Object.entries(categoryMap)) {
+		try {
+			const url = `${apiUrl}/v0/users/${username}/collections?subject_type=${info.subjectType}&limit=50&offset=0`;
+			const response = await fetch(url, {
+				headers: {
+					"User-Agent": "YuuOuRou Blog",
+					Accept: "application/json",
+				},
+			});
+
+			if (!response.ok) {
+				console.warn(
+					`[Archive] 获取 Bangumi ${info.name} 数据失败: ${response.status}`,
+				);
+				continue;
+			}
+
+			const data = (await response.json()) as { data: UserSubjectCollection[] };
+			const collections = data.data || [];
+
+			for (const item of collections) {
+				bangumiItems.push({
+					id: `bangumi-${item.subject.id}`,
+					type: "bangumi",
+					link: `${subjectBaseUrl}${item.subject.id}`,
+					data: {
+						title: item.subject.name,
+						published: item.subject.date
+							? new Date(item.subject.date)
+							: new Date(),
+						tags: item.subject.tags?.map((t) => t.name) || [],
+						category: info.name,
+					},
+				});
+			}
+		} catch (error) {
+			console.error(`[Archive] 获取 Bangumi ${info.name} 数据异常:`, error);
+		}
+	}
+
+	return bangumiItems;
+}
+
+export async function getArchiveList(): Promise<ArchiveItem[]> {
+	const posts = await getCollection("posts", ({ data }) => {
+		return import.meta.env.PROD ? data.draft !== true : true;
+	});
+	const postItems: ArchiveItem[] = posts.map((post) => ({
+		id: post.id,
+		type: "post",
+		link: getPostUrlBySlug(post.id),
+		data: {
+			title: post.data.title,
+			published: post.data.published,
+			tags: post.data.tags,
+			category: post.data.category || null,
+		},
+	}));
+
+	// 获取 Bangumi 数据
+	const bangumiItems: ArchiveItem[] = await fetchBangumiArchiveData();
+
+	return [...postItems, ...bangumiItems].sort((a, b) => {
+		const timeA = a.data.published.getTime();
+		const timeB = b.data.published.getTime();
+		return timeB - timeA;
+	});
 }
 
 export type Category = {

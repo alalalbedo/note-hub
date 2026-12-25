@@ -23,6 +23,9 @@ export const friendsPageConfig: FriendsPageConfig = {
 // 友链配置（按下面格式添加你自己的朋友）
 export const friendsConfig: FriendLink[] = [];
 
+// 本站加入的社区 / 项目 / 团队
+export const friendsProjects: FriendLink[] = [];
+
 // 获取启用的友链并进行排序
 export const getEnabledFriends = (): FriendLink[] => {
 	const friends = friendsConfig.filter((friend) => friend.enabled);

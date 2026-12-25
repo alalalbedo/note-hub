@@ -98,14 +98,16 @@ const managerConfigStr = JSON.stringify({
 
     // ── Audio element (persistent, attached to body) ────────
     var audio = document.createElement('audio');
+    audio.id = 'firefly-music-audio';
     audio.crossOrigin = 'anonymous';
     audio.style.display = 'none';
-    audio.preload = 'none'; // 阻止浏览器预加载和自动恢复播放
     document.body.appendChild(audio);
-    audio.pause(); // 确保不自动播放
 
     // ── State ────────────────────────────────────────────────
     var loadVersion = 0; // incremented on each loadTrack to discard stale play() results
+    var errorSkipTimeout = null;
+    var currentTrackUrls = [];
+    var currentTrackUrlIndex = 0;
     var state = {
         playlist: [],
         currentIndex: 0,
@@ -268,6 +270,14 @@ const managerConfigStr = JSON.stringify({
     }
 
     // ── Meting fetch ─────────────────────────────────────────
+    // 混用 http 的封面/音频/歌词统一升级为 https，避免混合内容被浏览器拦截（Lighthouse Best Practices）
+    function httpsify(u) {
+        if (typeof u === 'string' && u.indexOf('http://') === 0) {
+            return 'https://' + u.slice(7);
+        }
+        return u || '';
+    }
+
     async function fetchMetingData() {
         if (!config.meting) return;
         var m = config.meting;
@@ -293,9 +303,9 @@ const managerConfigStr = JSON.stringify({
                         return {
                             name: item.title || item.name || 'Unknown',
                             artist: item.author || item.artist || 'Unknown',
-                            url: item.url,
-                            pic: item.pic || item.cover || '',
-                            lrc: item.lrc
+                            url: httpsify(item.url),
+                            pic: httpsify(item.pic || item.cover),
+                            lrc: httpsify(item.lrc)
                         };
                     });
                     return;
@@ -344,28 +354,27 @@ const managerConfigStr = JSON.stringify({
         }
     }
 
-    var currentTrackUrls = [];
-    var currentTrackUrlIndex = 0;
-    var errorSkipTimeout = null;
-
     function tryPlayCurrentTrackUrl(autoPlay, ver) {
         if (ver !== loadVersion) return;
-        var playUrl = currentTrackUrls[currentTrackUrlIndex];
-        audio.src = playUrl;
 
-        if (autoPlay) {
-            audio.play().then(function () {
-                if (ver !== loadVersion) return; // stale, discard
-                emitPlayState(true, true);
-            }).catch(function (e) {
-                if (ver !== loadVersion) return; // stale, discard
-                if (e.name === 'AbortError') return; // interrupted by new load
-                console.warn('Autoplay blocked:', e);
-                emitPlayState(false, true);
-            });
-        } else {
+        // 首屏/切歌单只广播元数据，不设置 audio.src，避免 4MB+ 音频被浏览器预加载。
+        // 真正的 src 在用户点击播放（autoPlay=true）时才写入。
+        if (!autoPlay) {
             emitPlayState(false, true);
+            return;
         }
+
+        audio.src = currentTrackUrls[currentTrackUrlIndex];
+
+        audio.play().then(function () {
+            if (ver !== loadVersion) return; // stale, discard
+            emitPlayState(true, true);
+        }).catch(function (e) {
+            if (ver !== loadVersion) return; // stale, discard
+            if (e.name === 'AbortError') return; // interrupted by new load
+            console.warn('Autoplay blocked:', e);
+            emitPlayState(false, true);
+        });
     }
 
     // ── Track loading ────────────────────────────────────────
@@ -410,11 +419,15 @@ const managerConfigStr = JSON.stringify({
     function togglePlay() {
         if (!state.playlist || state.playlist.length === 0) return;
         if (audio.paused) {
+            if (!audio.src && state.playlist.length > 0) {
+                loadTrack(state.currentIndex >= 0 ? state.currentIndex : 0, true);
+                return;
+            }
             audio.play().then(function () {
                 emitPlayState(true);
             }).catch(function (e) {
                 if (e.name === 'AbortError') return;
-                console.warn('Playback failed:', e);
+                console.warn('Play failed:', e);
             });
         } else {
             audio.pause();
@@ -495,6 +508,65 @@ const managerConfigStr = JSON.stringify({
         } else {
             loadTrack(index, true);
         }
+    }
+
+    var defaultPlaylistId = config.meting ? config.meting.id : '';
+
+    async function switchPlaylist(newId) {
+        if (!config.meting) return;
+        var apis = [config.meting.api].concat(config.meting.fallbackApis || []);
+        var playlistData = [];
+
+        for (var i = 0; i < apis.length; i++) {
+            var baseApi = apis[i];
+            if (!baseApi) continue;
+            try {
+                var fetchUrl = baseApi
+                    .replace(':server', config.meting.server)
+                    .replace(':type', config.meting.type)
+                    .replace(':id', newId)
+                    .replace(':r', Math.random());
+                if (config.meting.auth) fetchUrl += '&auth=' + config.meting.auth;
+
+                var res = await fetch(fetchUrl);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                var data = await res.json();
+
+                if (Array.isArray(data) && data.length > 0) {
+                    playlistData = data.map(function (item) {
+                        return {
+                            name: item.title || item.name || 'Unknown',
+                            artist: item.author || item.artist || 'Unknown',
+                            url: item.url,
+                            pic: item.pic || item.cover || '',
+                            lrc: item.lrc
+                        };
+                    });
+                    break;
+                }
+            } catch (e) {
+                console.warn('Switch playlist API failed for ' + baseApi, e);
+            }
+        }
+
+        if (playlistData.length === 0) {
+            emit('fm:error', { message: '切换歌单失败：无法获取歌单数据' });
+            return;
+        }
+
+        state.playlist = playlistData;
+        state.currentIndex = 0;
+        localStorage.setItem('music-playlist-id', newId);
+        emit('fm:playlist-changed', { playlist: playlistData, playlistId: newId });
+        loadTrack(0, false);
+    }
+
+    async function resetPlaylist() {
+        if (!config.meting) return;
+        var targetId = defaultPlaylistId;
+        if (!targetId) return;
+        localStorage.removeItem('music-playlist-id');
+        await switchPlaylist(targetId);
     }
 
     // ── Audio events → broadcast ─────────────────────────────
@@ -581,7 +653,16 @@ const managerConfigStr = JSON.stringify({
 
         try {
             if (config.mode === 'meting' && config.meting) {
-                await fetchMetingData();
+                var savedId = localStorage.getItem('music-playlist-id');
+                if (savedId && savedId !== config.meting.id) {
+                    // Use saved playlist ID instead of default
+                    var origId = config.meting.id;
+                    config.meting.id = savedId;
+                    await fetchMetingData();
+                    config.meting.id = origId;
+                } else {
+                    await fetchMetingData();
+                }
             } else if (config.mode === 'local') {
                 state.playlist = config.localPlaylist || [];
             }
@@ -667,7 +748,10 @@ const managerConfigStr = JSON.stringify({
         seek: seek,
         seekToTime: seekToTime,
         playTrackByIndex: playTrackByIndex,
-        loadTrack: loadTrack
+        switchPlaylist: switchPlaylist,
+        resetPlaylist: resetPlaylist,
+        loadTrack: loadTrack,
+        getDefaultPlaylistId: function () { return defaultPlaylistId; }
     };
 })();
 </script>

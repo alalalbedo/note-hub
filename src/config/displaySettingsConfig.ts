@@ -21,7 +21,7 @@ export const displaySettingsConfig: DisplaySettingsConfig =
 		// 无需改动本文件：PUBLIC_DISPLAY_SETTINGS=true
 		// 环境变量优先级更高，未设置或取值无法识别时使用这里的值
 		// 生产环境建议默认关闭，只在开发调试环境开启用来预览效果
-		enable: false,
+		enable: true,
 
 		// ── 外观 (Appearance) ──────────────────────────────────
 
@@ -48,6 +48,12 @@ export const displaySettingsConfig: DisplaySettingsConfig =
 		// 水波纹动画开关
 		wavesSwitchable: true,
 
+		// 壁纸液体气泡开关
+		bubblesSwitchable: true,
+
+		// 云海动态背景（Vanta clouds2）开关
+		vantaSwitchable: true,
+
 		// 渐变过渡效果开关
 		gradientSwitchable: true,
 
@@ -63,6 +69,14 @@ export const displaySettingsConfig: DisplaySettingsConfig =
 			opacity: true,
 			blur: true,
 			cardOpacity: true,
+		},
+
+		// 液态玻璃参数调节开关（导航栏/面板/首页标题图标的玻璃材质）
+		// 设为 false 关闭所有滑块，或用对象形式单独控制每个滑块
+		liquidGlassSwitchable: {
+			blur: true, // 玻璃模糊度
+			distortion: true, // 折射强度
+			wave: true, // 波纹密度
 		},
 
 		// ── 特效 (Effects) ────────────────────────────────────

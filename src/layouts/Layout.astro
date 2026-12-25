@@ -1,4 +1,7 @@
 ---
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import GoogleAnalytics from "@components/analytics/GoogleAnalytics.astro";
 import La51Analytics from "@components/analytics/La51Analytics.astro";
 import MicrosoftClarity from "@components/analytics/MicrosoftClarity.astro";
@@ -11,6 +14,8 @@ import GithubCardManager from "@components/features/GithubCardManager.astro";
 import MusicManager from "@components/features/MusicManager.astro";
 import MusicPlayerView from "@components/features/MusicPlayerView.astro";
 import SakuraEffect from "@components/features/SakuraEffect.astro";
+import ScrollProgressBar from "@components/features/ScrollProgressBar.astro";
+import TitleChange from "@components/features/TitleChange.astro"; //网页标题切换组件
 import WavesEffect from "@components/features/WavesEffect.astro";
 import ConfigCarrier from "@components/layout/ConfigCarrier.astro";
 import BrowserChrome from "@/components/layout/BrowserChrome.astro";
@@ -18,12 +23,15 @@ import BrowserChrome from "@/components/layout/BrowserChrome.astro";
 import {
 	analyticsConfig,
 	backgroundWallpaper,
+	colorSchemeConfig,
 	displaySettingsConfig,
 	expressiveCodeConfig,
 	musicPlayerConfig,
 	navbarMode,
 	profileConfig,
 	siteConfig,
+	textureConfig,
+	uiThemeConfig,
 } from "@/config";
 import {
 	BANNER_HEIGHT,
@@ -45,6 +53,17 @@ import "@/styles/immersive-reading.css";
 import "@/styles/variables.styl";
 import "@rehype-callouts-theme";
 
+// 读取构建指纹并暴露到 <meta>，供部署校验确认新版本页面是否真正生效
+let buildVersion: string | null = null;
+try {
+	const info = JSON.parse(
+		readFileSync(resolve(process.cwd(), "public/build-info.json"), "utf8"),
+	) as { commit?: string };
+	buildVersion = info.commit ?? null;
+} catch {
+	// 本地尚未生成指纹时忽略，不影响页面渲染
+}
+
 interface Props {
 	title?: string;
 	description?: string;
@@ -52,10 +71,18 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
 	postCoverImage?: string;
+	postPublished?: Date;
+	postUpdated?: Date;
 	ogImageWidth?: number;
 	ogImageHeight?: number;
 	ogImageAlt?: string;
 	hasWallpaper?: boolean;
+	/**
+	 * 是否为文章列表页（首页 / 分页 / 分类等）。
+	 * 卡片背景装饰等仅作用于列表页的样式依赖 body 上的 post-list-page 类，
+	 * 由渲染文章列表的页面显式声明，比按路径推断更可靠。
+	 */
+	isPostListPage?: boolean;
 }
 
 let {
@@ -65,16 +92,26 @@ let {
 	setOGTypeArticle,
 	postSlug,
 	postCoverImage,
+	postPublished,
+	postUpdated,
 	ogImageWidth: propsOgImageWidth,
 	ogImageHeight: propsOgImageHeight,
 	ogImageAlt: propsOgImageAlt,
 	hasWallpaper = false,
+	isPostListPage = false,
 } = Astro.props;
 
 // apply a class to the body element to decide the height of the banner, only used for initial page load
 // Swup can update the body for each page visit, but it's after the page transition, causing a delay for banner height change
 // so use Swup hooks instead to change the height immediately when a link is clicked
 const isHomePageCheck = isHomePage(Astro.url.pathname);
+// 帖子列表页（首页及其分页 /2/、/3/ …），用于卡片装饰等仅作用于列表页的样式
+// 文章列表页：由渲染文章列表的页面通过 isPostListPage 显式声明；
+// 未声明时回退到按路径判断（首页与 /2/、/3/ … 分页）
+const isPostListPageCheck =
+	isPostListPage ||
+	Astro.url.pathname === "/" ||
+	/^\/\d+\/?$/.test(Astro.url.pathname);
 
 // defines global css variables
 // why doing this in Layout instead of GlobalStyles: https://github.com/withastro/astro/issues/6728#issuecomment-1502203757
@@ -153,16 +190,34 @@ if (isGeneratedOg) {
 }
 const ogImageAlt = propsOgImageAlt ?? pageTitle;
 
+// 本地预览判定：开发服务器或本机访问时不写入/不展示 Umami 公开统计
+const localPreviewHostnames = new Set([
+	"localhost",
+	"127.0.0.1",
+	"::1",
+	"0.0.0.0",
+]);
+const isLocalPreview =
+	import.meta.env.DEV ||
+	localPreviewHostnames.has(Astro.url.hostname.toLowerCase());
+
 // 使用固定的banner偏移量，position配置用于图片定位
 ---
 
 <!doctype html>
-<html lang={siteLang} class="bg-(--page-bg) text-[14px] md:text-[16px]" data-wallpaper-mode={backgroundWallpaper.mode} data-fullscreen-layout={fullscreenLayout} data-has-wallpaper={hasWallpaper ? "" : undefined} data-tag-style={siteConfig.tagStyle ?? "pill"} data-category-style={siteConfig.categoryStyle ?? "rectangle"}>
+<html lang={siteLang} class="bg-(--page-bg) text-[14px] md:text-[16px]" data-wallpaper-mode={backgroundWallpaper.mode} data-fullscreen-layout={fullscreenLayout} data-has-wallpaper={hasWallpaper ? "" : undefined} data-tag-style={siteConfig.tagStyle ?? "pill"} data-category-style={siteConfig.categoryStyle ?? "rectangle"} data-card-decoration="flat" data-ui-theme={uiThemeConfig.enable ? uiThemeConfig.default : undefined}>
   <head>
     <meta charset="UTF-8" />
     <style is:inline>
 			@layer properties, theme, base, components, utilities;
 		</style>
+    {/* 第三方资源预连接 */}
+    {analyticsConfig?.googleAnalyticsId && (
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
+    )}
+    {analyticsConfig?.microsoftClarityId && (
+        <link rel="preconnect" href="https://www.clarity.ms" />
+    )}
     {analyticsConfig?.googleAnalyticsId && (
             <GoogleAnalytics analyticsId={analyticsConfig.googleAnalyticsId} />
     )}
@@ -179,6 +234,24 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
           replays={analyticsConfig.umamiAnalytics.replays}
           />
         )}
+        {/* 公开统计指标（访客/浏览量）统一挂载：负责填充页面上所有
+            [data-umami-stat] 元素（用户资料卡统计、页脚统计等），
+            挂载后页脚自带的统计脚本会跳过，避免同页双重请求。 */}
+        {analyticsConfig?.umamiAnalytics?.websiteId &&
+          analyticsConfig.umamiAnalytics.shareId &&
+          analyticsConfig.umamiAnalytics.shareApiBase && (
+            <MicrosoftClarity
+              shareId={analyticsConfig.umamiAnalytics.shareId}
+              shareApiBase={analyticsConfig.umamiAnalytics.shareApiBase}
+              historicalVisitors={
+                analyticsConfig.umamiAnalytics.historicalStats?.visitors
+              }
+              historicalPageviews={
+                analyticsConfig.umamiAnalytics.historicalStats?.pageviews
+              }
+              localPreview={isLocalPreview}
+            />
+          )}
         {analyticsConfig?.la51Analytics?.Id && (
             <La51Analytics
             analyticsId={analyticsConfig.la51Analytics.Id}
@@ -224,6 +297,12 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
         <meta property="og:type" content="website" />
       )
     }
+    {setOGTypeArticle && postPublished && (
+      <meta property="article:published_time" content={postPublished.toISOString()} />
+    )}
+    {setOGTypeArticle && postUpdated && (
+      <meta property="article:modified_time" content={postUpdated.toISOString()} />
+    )}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content={canonicalUrl} />
@@ -255,6 +334,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
 
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
+    {buildVersion && <meta name="build-version" content={buildVersion} />}
     <meta name="theme-color" content={`hsl(${siteConfig.themeColor.hue} 12% 96%)`} />
     {
       favicons.map((favicon) => (
@@ -358,6 +438,14 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
         baseUrl: import.meta.env.BASE_URL,
         cardTransparentOpacity: backgroundWallpaper.overlay?.cardOpacity ?? 0.6,
         fullscreenLayout,
+        schemeEnabled: colorSchemeConfig.enable,
+        defaultColorStyle: colorSchemeConfig.defaultStyle,
+        defaultColorSpec: colorSchemeConfig.defaultSpec,
+        textureEnabled: textureConfig.enable,
+        defaultTexturePreset: textureConfig.defaultPreset,
+        defaultTextureOpacity: textureConfig.defaultOpacity,
+        uiThemeEnabled: uiThemeConfig.enable,
+        defaultUiTheme: uiThemeConfig.default,
       }}
     >
       // 主题初始化 - 与setting-utils.ts保持一致
@@ -367,6 +455,9 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
 
       // 获取存储的主题，如果没有则使用默认值
       const theme = localStorage.getItem("theme") || defaultMode;
+      // 用户偏好（light/dark/system）与代码高亮主题（data-theme）是两套状态，
+      // 单独暴露 data-mode 便于调试，避免把 one-dark-pro 误当成偏好值。
+      document.documentElement.setAttribute("data-mode", theme);
 
       // 获取系统主题
       function getSystemTheme() {
@@ -405,6 +496,72 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
       // 首帧先匹配深浅背景，BrowserChrome 随后同步实际计算后的主题底色。
       const browserThemeMeta = document.querySelector('meta[name="theme-color"]');
       if (browserThemeMeta) browserThemeMeta.setAttribute("content", `hsl(${hue} 12% ${document.documentElement.classList.contains("dark") ? "10%" : "96%"})`);
+
+      // 界面主题（UI Theme）：决定整套设计语言，与明暗模式正交。
+      // 首帧就落到 <html data-ui-theme>，避免「先原生样式 → 再切换」的闪烁。
+      (function applyUiTheme() {
+        if (!uiThemeEnabled) return;
+        const KNOWN_UI_THEMES = ["firefly", "animal-island", "spring-festival"];
+        let theme = defaultUiTheme;
+        try {
+          const saved = localStorage.getItem("ui-theme");
+          if (saved && KNOWN_UI_THEMES.includes(saved)) theme = saved;
+        } catch {
+          // 隐私模式下 localStorage 不可读，退回默认主题
+        }
+        document.documentElement.dataset.uiTheme = theme;
+      })();
+
+      // Color Style / Color Spec：回放上次生成的 M3 配色。
+      // 配色计算依赖 @material/material-color-utilities（体积大），不能塞进首帧内联脚本，
+      // 因此运行时把它写入 localStorage 的 mc-scheme-cache；这里只做「签名校验 + 回放」。
+      (function applyCachedColorScheme() {
+        if (!schemeEnabled) return;
+        // 自带完整色板的主题：跳过 M3 配色回放，否则内联变量会盖掉主题色板
+        if (["animal-island", "spring-festival"].includes(document.documentElement.dataset.uiTheme || "")) return;
+        try {
+          const raw = localStorage.getItem("mc-scheme-cache");
+          if (!raw) return;
+          const cached = JSON.parse(raw);
+          const style = localStorage.getItem("mc-style") || defaultColorStyle;
+          const spec = localStorage.getItem("mc-spec") || defaultColorSpec;
+          const signature =
+            style + "|" + spec + "|" + (isDark ? "dark" : "light") + "|" + (Number.parseFloat(hue) || 0);
+          if (cached?.sig !== signature || !cached.vars) return;
+          for (const [name, value] of Object.entries(cached.vars)) {
+            document.documentElement.style.setProperty(name, value);
+          }
+        } catch {
+          // 缓存损坏/不可读：退化为运行时计算，仅多一次重算
+        }
+      })();
+
+      // Background Texture：首帧直接落到 <html> 的 data-texture-preset，
+      // 避免刷新时「先无纹理 → 再弹出纹理」的闪烁。
+      (function applyInitialTexture() {
+        if (!textureEnabled) return;
+        try {
+          let preset = localStorage.getItem("texture-preset") || defaultTexturePreset;
+          // 福字纹样只属于春节主题，其他主题下退回「无」
+          if (
+            preset === "fu" &&
+            document.documentElement.dataset.uiTheme !== "spring-festival"
+          ) {
+            preset = "none";
+          }
+          document.documentElement.dataset.texturePreset = preset;
+          const opacity = Number.parseFloat(
+            localStorage.getItem("texture-opacity") || "",
+          );
+          document.documentElement.style.setProperty(
+            "--texture-opacity",
+            String(Number.isFinite(opacity) ? opacity : defaultTextureOpacity),
+          );
+        } catch {
+          document.documentElement.dataset.texturePreset = defaultTexturePreset;
+        }
+      })();
+
 
       // 设置卡片透明度（全屏透明模式下使用），优先使用用户自定义值
       const storedCardOpacity = localStorage.getItem("overlayCardOpacity");
@@ -517,6 +674,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
     class:list={[
       {
         "is-home": isHomePageCheck,
+        "post-list-page": isPostListPageCheck,
         "sticky-navbar": navbarMode === "fixed",
         "dynamic-navbar": navbarMode === "dynamic",
       },
@@ -538,6 +696,8 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
     </script>
 
     <div id="progress-bar"></div>
+    <ScrollProgressBar />
+    <TitleChange />
 
     {/* 卡片样式：根据 localStorage 覆盖默认配置 */}
     <script is:inline define:vars={{
@@ -554,11 +714,22 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
         var follow = stored !== null ? stored === "true" : defaultFollowTheme;
         if (follow) document.body.classList.add("card-follow-theme-hue");
         else document.body.classList.remove("card-follow-theme-hue");
+
+        // 卡片装饰模式（柔和蓝调 / 轻薄边框）
+        try {
+          var storedDecoration = localStorage.getItem("cardDecorationMode");
+          document.documentElement.setAttribute(
+            "data-card-decoration",
+            storedDecoration === "soft" ? "soft" : "flat",
+          );
+        } catch {
+          document.documentElement.setAttribute("data-card-decoration", "flat");
+        }
       })();
     </script>
 
     <!-- 页面顶部渐变高光效果 - 只在full和semifull模式下显示 -->
-    {shouldShowTopHighlight && <div class="top-gradient-highlight" />}
+    {shouldShowTopHighlight && <div class="top-gradient-highlight"></div>}
     <ConfigCarrier />
     <MusicManager />
     <slot />
@@ -587,7 +758,30 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
 
     <!-- GitHub 卡片客户端实时补全（forks/stars） -->
     <GithubCardManager />
-  </body>
+
+    <!-- 背景纹理画布：底色由 src/styles/texture.css 按 data-texture-preset 决定 -->
+    <div id="m3e-texture-canvas" aria-hidden="true"></div>
+
+    <!-- 春节挂灯笼：仅 spring-festival 主题显示，样式见 src/styles/themes/spring-lanterns.css -->
+    <div class="deng-box" aria-hidden="true">
+      <div class="deng">
+        <div class="xian"></div>
+        <div class="deng-a">
+          <div class="deng-b"><div class="deng-t">春节</div></div>
+        </div>
+        <div class="shui shui-a"><div class="shui-c"></div><div class="shui-b"></div></div>
+      </div>
+    </div>
+    <div class="deng-box1" aria-hidden="true">
+      <div class="deng">
+        <div class="xian"></div>
+        <div class="deng-a">
+          <div class="deng-b"><div class="deng-t">快乐</div></div>
+        </div>
+        <div class="shui shui-a"><div class="shui-c"></div><div class="shui-b"></div></div>
+      </div>
+    </div>
+</body>
 </html>
 
 

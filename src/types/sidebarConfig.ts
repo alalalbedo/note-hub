@@ -9,7 +9,16 @@ export type WidgetComponentType =
 	| "stats"
 	| "calendar"
 	| "music"
+	| "schedule"
 	| "siteInfo"
+	| "relationship"
+	| "quoteOfTheDay"
+	| "umamiStats"
+	| "weather"
+	| "timeGreeting"
+	| "festival"
+	| "siteInfo"
+	| "comments"
 	| "dynamic";
 
 export type WidgetComponentConfig = {
@@ -40,6 +49,11 @@ export type WidgetSpecificConfig = {
 	ad?: AdConfig; // 广告组件专用配置
 	siteInfo?: SiteInfoConfig; // 站点信息组件专用配置
 	dynamic?: DynamicWidgetConfig; // 最新动态组件专用配置
+	comments?: CommentsWidgetConfig; // 最新评论组件专用配置
+};
+
+export type CommentsWidgetConfig = {
+	limit?: number; // 显示的最新评论数量，默认 5
 };
 
 export type DynamicWidgetConfig = {

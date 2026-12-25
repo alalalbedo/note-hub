@@ -55,20 +55,42 @@ export type {
 	FontDefinition,
 	FontSelectionConfig,
 } from "../types/fontConfig"; // 字体类型定义
+export type {
+	ColorSchemeConfig,
+	ColorSpec,
+	ColorStyle,
+	TextureConfig,
+	TexturePreset,
+} from "../types/colorSchemeConfig"; // 配色方案类型定义
+export type {
+	UiThemeConfig,
+	UiThemeName,
+} from "../types/uiThemeConfig"; // 界面主题类型定义
+export type {
+	VantaBackgroundConfig,
+	VantaPalette,
+} from "../types/vantaBackground"; // Vanta 动态背景类型
 export { analyticsConfig } from "./analyticsConfig"; // 统计分析配置
 export { announcementConfig } from "./announcementConfig"; // 公告配置
 // 样式配置
 export { backgroundWallpaper } from "./backgroundWallpaper"; // 背景壁纸配置
 export { booknavConfig, booknavPageConfig } from "./booknavConfig"; // 书签导航配置
 // 功能配置
+export { colorSchemeConfig, textureConfig } from "./colorSchemeConfig"; // 配色风格与背景纹理配置
 export { commentConfig } from "./commentConfig"; // 评论系统配置
 export { coverImageConfig } from "./coverImageConfig"; // 封面图配置
 export { displaySettingsConfig } from "./displaySettingsConfig"; // 显示设置面板开关配置
+export { uiThemeConfig } from "./uiThemeConfig"; // 界面主题配置（动物岛风格 / 原生）
+export { vantaBackground } from "./vantaBackground"; // Vanta 动态背景配置（clouds2 云海）
 export { dynamicConfig } from "./dynamicConfig"; // 动态页面配置
 export { sakuraConfig } from "./effectsConfig"; // 动画特效配置（樱花等）
 export { expressiveCodeConfig } from "./expressiveCodeConfig"; // 代码高亮配置
 export { fontConfig, fontsList } from "./fontConfig"; // 字体配置
-export { friendsPageConfig, getEnabledFriends } from "./friendsConfig"; // 友链配置
+export {
+	friendsPageConfig,
+	friendsProjects,
+	getEnabledFriends,
+} from "./friendsConfig"; // 友链配置
 export { galleryConfig } from "./galleryConfig"; // 相册配置
 export { licenseConfig } from "./licenseConfig"; // 许可证配置
 // 组件配置
@@ -78,6 +100,7 @@ export { navBarConfig, navBarSearchConfig } from "./navBarConfig"; // 导航栏�
 export { live2dWidgetConfig, spineModelConfig } from "./pioConfig"; // 看板娘配置
 export { plantumlConfig } from "./plantumlConfig"; // PlantUML 图表配置
 export { profileConfig } from "./profileConfig"; // 用户资料配置
+export { relationshipConfig } from "./relationshipConfig"; // 恋爱计时配置
 // 布局配置
 export { sidebarLayoutConfig } from "./sidebarConfig"; // 侧边栏布局配置
 // 核心配置

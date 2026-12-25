@@ -74,11 +74,19 @@ const quality = configQuality;
 // 是否显示加载动画
 const showLoading = coverImageConfig.showLoading ?? true;
 
+// 显式宽高：为封面图建立固有宽高比，消除布局偏移（CLS），并满足 Lighthouse “设置显式宽高”审计。
+// 默认值 2:1 与文章卡片封面容器（PostCard 的 aspect-ratio: 2/1）一致；详情页自然高度模式不设固定宽高，避免比例冲突导致 CLS。
+const coverWidth = 828;
+const coverHeight = naturalHeight ? undefined : 414;
+
 // 检查远程图片是否需要 referrerpolicy
 const remoteReferrerPolicy =
 	!isLocal && shouldAddNoReferrer(isPublic ? url(src) : src)
 		? "no-referrer"
 		: undefined;
+
+// 注：封面图已全面本地化（randomCoverImage.localPool）。本组件不再在构建期向远程图源发起请求；
+// 公开资源(/...)与站内相对路径由下方分支直接渲染，本地封面为小体积 webp，零远程依赖。
 ---
 
 <div
@@ -124,15 +132,18 @@ const remoteReferrerPolicy =
 		/>
 	)}
 
-	<!-- 远程图片 -->
+	<!-- 远程/公开图片（站内 public 路径或站外 URL，均不构建期优化；本地封面为 public 路径，零远程依赖） -->
 	{!isLocal && (
 		<img
 			src={isPublic ? url(src) : src}
 			alt={alt || ""}
 			class={imageClass}
 			style={imageStyle}
+			width={coverWidth}
+			height={coverHeight}
 			loading={loading}
 			decoding="async"
+			fetchpriority={loading === "eager" ? "high" : "auto"}
 			data-cover-img
 			data-remote="true"
 			referrerpolicy={remoteReferrerPolicy}

@@ -69,19 +69,18 @@ export const fontsList: FontDefinition[] = [
 	// 2. 参考下方配置填写正确的字体信息
 	// 3. 在 fontConfig.selected 或区域字段中引用 cssVariable
 	{
-		name: "GreatVibes Regular 2",
-		cssVariable: "--font-greatvibes",
+		name: "Chikushi-A-maru",
+		cssVariable: "--font-chikushi-a-maru",
 		provider: "local",
 		options: {
 			variants: [
 				{
-					src: ["./public/assets/fonts/GreatVibes-Regular-2.otf"],
+					src: ["./public/assets/fonts/Chikushi-A-maru.woff2"],
 				},
 			],
 		},
-		fallbacks: ["sans-serif"],
+		fallbacks: ["Noto Sans SC", "Microsoft YaHei", "PingFang SC", "sans-serif"],
 	},
-	// ─── Minecraft 像素字体（本地，避免 Google Fonts 下载卡住）───
 	{
 		name: "Press Start 2P",
 		cssVariable: "--font-press-start",
@@ -103,25 +102,54 @@ export const fontConfig: FontSelectionConfig = {
 	enable: true,
 	// 当前选择的字体 CSS 变量名（对应上方 fonts 中的 cssVariable）
 	// 使用 "system" 表示系统字体（不加载任何自定义字体）
-	selected: ["system"],
+	selected: ["--font-chikushi-a-maru"],
 
 	// 各区域独立字体设置（填写上方 fonts 中的 cssVariable，留空则使用全局 selected 字体）
 	// 例如：bannerTitleFont: "--font-inter", 表示主页横幅主标题使用 Inter 字体
-	// 主页横幅主标题字体
+	// 主页横幅主标题字体（保留 Minecraft 像素风 Welcome 标题）
 	bannerTitleFont: "--font-press-start",
 	// 主页横幅副标题字体
 	bannerSubtitleFont: "--font-inter",
 	// 导航栏标题字体
-	navbarTitleFont: "--font-press-start",
+	navbarTitleFont: "--font-chikushi-a-maru",
 	// 代码块字体（用于代码高亮和等宽字体场景）
 	codeFont: "--font-jetbrains-mono",
 
 	// 本地字体子集化配置（构建时由 scripts/subset-fonts.ts 处理）
 	// key 为 fonts 数组中对应的 cssVariable，value 为子集化选项
 	subsetFonts: {
-		"--font-greatvibes": {
+		"--font-chikushi-a-maru": {
 			// 额外包含的字符
 			extraChars: "",
 		},
+	},
+
+	// ─── 字体样式切换（访客可选）──────────────────────────────
+	// 开启后，主题面板的「外观」页会显示字体切换按钮，
+	// 访客可选择系统默认字体或项目主字体，选择结果持久化到 localStorage。
+	switchable: {
+		// 是否启用字体样式切换
+		enable: true,
+		// 可切换的字体档位。id 为写入 <html data-font-mode> 的值，
+		// cssVariable 为该档位使用的字体（"system" 表示系统字体栈）。
+		// label 为面板按钮文案，description 为 title/aria 提示。
+		options: [
+			{
+				id: "original",
+				label: "默认字体",
+				cssVariable: "system",
+				description: "使用系统默认字体（微软雅黑 / 苹方等）",
+			},
+			{
+				id: "chikushi",
+				label: "筑紫A丸",
+				cssVariable: "--font-chikushi-a-maru",
+				description: "使用项目的筑紫A丸圆体字",
+			},
+		],
+		// 默认档位。设为 null 表示始终使用 selected 里的配置，不做切换。
+		defaultMode: "chikushi",
+		// localStorage 键名
+		storageKey: "firefly-font-mode",
 	},
 };

@@ -117,6 +117,13 @@ export default defineConfig({
 	image: {
 		// 组件可自行传入 layout/widths；这里只控制 Markdown 正文图片
 		layout: "none",
+		// 允许构建期拉取并优化随机封面 API 的远程图片（CoverImage 远程分支在构建期重采样为 828 webp，真正削减体积、修复 LCP）。
+		// 仅放开博客封面所用的三个随机图源；未知主机不在此列，避免构建期对任意 URL 发起请求（SSRF 风险）。
+		remotePatterns: [
+			{ protocol: "https", hostname: "t.alcy.cc" },
+			{ protocol: "https", hostname: "www.dmoe.cc" },
+			{ protocol: "https", hostname: "uapis.cn" },
+		],
 	},
 
 	integrations: [
@@ -135,10 +142,12 @@ export default defineConfig({
 			],
 			smoothScrolling: false,
 			cache: true,
-			preload: {
-				hover: true,
-				visible: true,
-			},
+		preload: {
+			// 保留 hover 预取（鼠标悬停再预取，不拖累首屏）；
+			// 关闭 visible 预取，避免首页加载时对视口内所有链接整页预取、与首屏资源抢带宽
+			hover: true,
+			visible: false,
+		},
 			accessibility: true,
 			updateHead: true,
 			updateBodyClass: false,
@@ -160,6 +169,7 @@ export default defineConfig({
 				"simple-icons": ["*"],
 				mdi: ["*"],
 				mingcute: ["*"],
+				tdesign: ["logo-cnb-filled"],
 			},
 		}),
 		expressiveCode({
@@ -242,6 +252,23 @@ export default defineConfig({
 				// 根据页面开关配置过滤sitemap
 				const url = new URL(page);
 				const pathname = url.pathname;
+				// 后台/管理入口不进索引（线上历史构建曾把 /adminmn/* 写入 sitemap）
+				if (pathname === "/adminmn" || pathname.startsWith("/adminmn/")) {
+					return false;
+				}
+				// 已下线或从未在本站发布的遗留路径，历史 sitemap 中仍残留，统一排除
+				if (
+					pathname === "/admin" ||
+					pathname.startsWith("/admin/") ||
+					pathname === "/anime" ||
+					pathname.startsWith("/anime/")
+				) {
+					return false;
+				}
+				// 文章统一规范到 /posts/；/blog/ 由 EdgeOne 301 跳转，不再进 sitemap
+				if (pathname === "/blog" || pathname.startsWith("/blog/")) {
+					return false;
+				}
 				if (pathname === "/dynamic/" && !siteConfig.pages.dynamic) {
 					return false;
 				}
@@ -356,7 +383,35 @@ export default defineConfig({
 		}),
 	},
 	vite: {
-		plugins: [tailwindcss()],
+		plugins: [
+			// @material/material-color-utilities 的 ESM 相对导入缺少 .js 扩展名
+			// （如 color_spec_2025.js 里 `from './dynamic_color'`），Node 原生 ESM 解析器
+			// 无法加载。Astro 7 走 Vite 8 的 environment API：prerender/ssr 环境的外部化列表
+			// 由 Astro 自身爬取的非框架包推导，用户侧的 vite.ssr.noExternal 不生效，
+			// 必须在 configEnvironment 钩子里显式加进 resolve.noExternal 才会被打包。
+			{
+				name: "material-color-utilities-bundle-fix",
+				configEnvironment(_name, options) {
+					if (options.resolve?.noExternal === true) return;
+					const current = options.resolve?.noExternal ?? [];
+					if (current.includes("@material/material-color-utilities")) return;
+					return {
+						resolve: {
+							noExternal: [
+								...current,
+								"@material/material-color-utilities",
+							],
+						},
+					};
+				},
+			},
+			tailwindcss(),
+		],
+		// @material/material-color-utilities 的 ESM 相对导入缺少 .js 扩展名，
+		// Node 原生 ESM 解析器无法加载，必须让 Vite 打包进 SSR 产物而不是外部化。
+		ssr: {
+			noExternal: ["@material/material-color-utilities"],
+		},
 		server: {
 			watch: {
 				ignored: ["**/package/**", "**/Firefly-docs/**"],
