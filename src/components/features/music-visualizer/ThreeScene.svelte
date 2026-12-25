@@ -37,11 +37,17 @@ $effect(() => {
 	backgroundTargetColor.set(backgroundColor);
 });
 
-const GRID_SIZE = 128;
-const SPACING = 1.05;
+// 移动端降级：地形实例 16384 → 4096，关抗锯齿/限像素比/限帧，
+// 避免手机 GPU 满载拖垮音频解码导致播放卡顿
+const IS_MOBILE =
+	typeof window !== "undefined" &&
+	(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+		window.innerWidth < 768);
+const GRID_SIZE = IS_MOBILE ? 64 : 128;
+const SPACING = IS_MOBILE ? 2.1 : 1.05;
 const INSTANCE_COUNT = GRID_SIZE * GRID_SIZE;
-const MAX_METEORS = 12;
-const MAX_PARTICLES = 100;
+const MAX_METEORS = IS_MOBILE ? 6 : 12;
+const MAX_PARTICLES = IS_MOBILE ? 40 : 100;
 
 interface Ripple {
 	pos: THREE.Vector2;
@@ -530,9 +536,13 @@ function init() {
 		cameraPosition?.z ?? 52,
 	);
 
-	renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+	renderer = new THREE.WebGLRenderer({
+		antialias: !IS_MOBILE,
+		alpha: true,
+		powerPreference: IS_MOBILE ? "low-power" : "high-performance",
+	});
 	renderer.setSize(width, height);
-	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+	renderer.setPixelRatio(IS_MOBILE ? 1 : Math.min(window.devicePixelRatio, 2));
 	renderer.toneMapping = THREE.ACESFilmicToneMapping;
 	renderer.toneMappingExposure = 1.2;
 	container.appendChild(renderer.domElement);
@@ -646,8 +656,15 @@ function init() {
 	window.addEventListener("resize", onResize);
 }
 
+let lastFrameTime = 0;
+
 function animate() {
 	animationId = requestAnimationFrame(animate);
+	if (IS_MOBILE) {
+		const now = performance.now();
+		if (now - lastFrameTime < 33) return;
+		lastFrameTime = now;
+	}
 	const delta = clock.getDelta();
 	const elapsed = clock.getElapsedTime();
 

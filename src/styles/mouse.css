@@ -1,8 +1,8 @@
 
 /* 自定义鼠标样式 */
 :root {
-    --cursor-default: url('/mouse/default.cur'), default;
-    --cursor-pointer: url('/mouse/pointer.cur'), pointer;
+    --cursor-default: url('/note-hub/mouse/default.cur'), default;
+    --cursor-pointer: url('/note-hub/mouse/pointer.cur'), pointer;
 }
 
 /* 全局鼠标样式 */

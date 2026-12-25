@@ -124,9 +124,8 @@ const allSocialLinks = [
 
 	.profile-cover {
 		height: 7.65rem;
-		background-image:
-			linear-gradient(to bottom, transparent 52%, var(--card-bg) 100%),
-			var(--profile-cover-image, url("/assets/images/profile-covers/profile-cover-01.webp"));
+		background-image: linear-gradient(to bottom, transparent 52%, var(--card-bg) 100%);
+		background-color: color-mix(in srgb, var(--primary) 18%, transparent);
 		background-size: cover;
 	}
 
@@ -328,22 +327,21 @@ const allSocialLinks = [
 </style>
 
 <script>
-	const profileCoverImages = [
-		"/assets/images/profile-covers/profile-cover-01.webp",
-		"/assets/images/profile-covers/profile-cover-02.webp",
-	];
+	const profileCoverImages: string[] = [];
 	const coverWindow = window as Window & {
 		__fireflyProfileCover?: string;
 		__fireflyProfileCoverBound?: boolean;
 	};
 
 	function applyProfileCover(image: string) {
+		if (!image) return;
 		document.querySelectorAll<HTMLElement>(".profile-cover").forEach((cover) => {
 			cover.style.setProperty("--profile-cover-image", `url("${image}")`);
 		});
 	}
 
 	function getProfileCover() {
+		if (profileCoverImages.length === 0) return "";
 		// A Swup visit can rerun this script, but it keeps the same Window.
 		// Choose again only when the visitor opens a new document.
 		if (profileCoverImages.includes(coverWindow.__fireflyProfileCover ?? "")) {
@@ -367,15 +365,17 @@ const allSocialLinks = [
 		return image;
 	}
 
-	applyProfileCover(getProfileCover());
-	if (!coverWindow.__fireflyProfileCoverBound) {
-		coverWindow.__fireflyProfileCoverBound = true;
-		const restoreProfileCover = () => applyProfileCover(getProfileCover());
-		// 覆盖 Astro 视图过渡与 Swup 两种换页机制，换页后重新套用当前封面
-		document.addEventListener("astro:after-swap", restoreProfileCover);
-		document.addEventListener("astro:page-load", restoreProfileCover);
-		document.addEventListener("swup:contentReplaced", restoreProfileCover);
-		document.addEventListener("swup:page:view", restoreProfileCover);
+	if (profileCoverImages.length > 0) {
+		applyProfileCover(getProfileCover());
+		if (!coverWindow.__fireflyProfileCoverBound) {
+			coverWindow.__fireflyProfileCoverBound = true;
+			const restoreProfileCover = () => applyProfileCover(getProfileCover());
+			// 覆盖 Astro 视图过渡与 Swup 两种换页机制，换页后重新套用当前封面
+			document.addEventListener("astro:after-swap", restoreProfileCover);
+			document.addEventListener("astro:page-load", restoreProfileCover);
+			document.addEventListener("swup:contentReplaced", restoreProfileCover);
+			document.addEventListener("swup:page:view", restoreProfileCover);
+		}
 	}
 
 	const toastTimers = new WeakMap<HTMLElement, number>();
