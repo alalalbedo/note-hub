@@ -788,7 +788,11 @@ export function getStoredNavbarGlassFrequency(): number {
 	if (Number.isNaN(parsed)) {
 		return NAVBAR_GLASS_DEFAULT_FREQUENCY;
 	}
-	return clampNumber(parsed, NAVBAR_GLASS_MIN_FREQUENCY, NAVBAR_GLASS_MAX_FREQUENCY);
+	return clampNumber(
+		parsed,
+		NAVBAR_GLASS_MIN_FREQUENCY,
+		NAVBAR_GLASS_MAX_FREQUENCY,
+	);
 }
 
 /** 判断当前壁纸/透明模式下是否存在玻璃面（与模糊度无关：blur=0 仍保留液态折射） */
@@ -1398,7 +1402,5 @@ export function setVantaEnabled(enabled: boolean): void {
 	}
 	localStorage.setItem("vantaEnabled", String(enabled));
 	// 实时启停云海：VantaBackground 监听此事件
-	window.dispatchEvent(
-		new CustomEvent("vantaToggle", { detail: { enabled } }),
-	);
+	window.dispatchEvent(new CustomEvent("vantaToggle", { detail: { enabled } }));
 }

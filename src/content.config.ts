@@ -155,7 +155,7 @@ const ziyuanCollection = defineCollection({
 				z.object({
 					text: z.string(),
 					author: z.string(),
-				})
+				}),
 			),
 			content: z.undefined().optional(),
 			closable: z.undefined().optional(),

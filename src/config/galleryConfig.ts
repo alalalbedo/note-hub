@@ -26,8 +26,7 @@ export const galleryConfig: GalleryConfig = {
 		{
 			id: "Mount Sanqing",
 			name: "三清山",
-			description:
-				"三清山相册",
+			description: "三清山相册",
 			location: "三清山",
 			date: "2026-07-04",
 			tags: ["爬山", "三清山"],
@@ -37,8 +36,7 @@ export const galleryConfig: GalleryConfig = {
 		{
 			id: "Laojun Mountain",
 			name: "老君山",
-			description:
-				"远赴人间惊鸿宴，一睹人间盛世颜",
+			description: "远赴人间惊鸿宴，一睹人间盛世颜",
 			location: "老君山",
 			date: "2026-12-03",
 			tags: ["爬山", "老君山"],

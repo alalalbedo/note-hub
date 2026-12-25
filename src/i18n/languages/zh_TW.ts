@@ -420,7 +420,6 @@ export const zh_TW: Translation = {
 	[Key.cardBorder]: "卡片邊框和陰影",
 	[Key.cardFollowTheme]: "卡片跟隨主題色",
 
-
 	// 配色风格（Color Style / Color Spec）
 	[Key.colorStyle]: "配色風格",
 	[Key.colorStyleTonalSpot]: "柔和",

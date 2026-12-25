@@ -428,7 +428,6 @@ export const en: Translation = {
 	[Key.cardBorder]: "Card Border & Shadow",
 	[Key.cardFollowTheme]: "Card Follow Theme Color",
 
-
 	// 配色风格（Color Style / Color Spec）
 	[Key.colorStyle]: "Color style",
 	[Key.colorStyleTonalSpot]: "Tonal spot",

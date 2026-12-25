@@ -1,8 +1,8 @@
+import { applyColorAndTexture } from "@/utils/color-scheme-utils";
 import {
 	registerContentOverflowListeners,
 	scheduleContentOverflowEnhancements,
 } from "@/utils/content-overflow-utils";
-import { applyColorAndTexture } from "@/utils/color-scheme-utils";
 import {
 	initializeFloatingPanels,
 	setClickOutsideToClose,

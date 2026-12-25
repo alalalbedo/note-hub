@@ -6,7 +6,13 @@ const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 // 遮罩颜色转成 "r g b" 通道，配合 CSS 变量控制不同场景下的不透明度
 const rgbChannels = (color: string) => {
 	const h = color.replace("#", "");
-	const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+	const full =
+		h.length === 3
+			? h
+					.split("")
+					.map((c) => c + c)
+					.join("")
+			: h;
 	const r = Number.parseInt(full.slice(0, 2), 16);
 	const g = Number.parseInt(full.slice(2, 4), 16);
 	const b = Number.parseInt(full.slice(4, 6), 16);

@@ -16,6 +16,13 @@ export function resolveNavbarMode(navbar: {
 /** 当前导航栏模式（已按 navbarMode / 旧 stickyNavbar 解析），供各消费方统一读取 */
 export const navbarMode: NavbarMode = resolveNavbarMode(siteConfig.navbar);
 
+export type {
+	ColorSchemeConfig,
+	ColorSpec,
+	ColorStyle,
+	TextureConfig,
+	TexturePreset,
+} from "../types/colorSchemeConfig"; // 配色方案类型定义
 // 类型导出
 export type {
 	AdConfig,
@@ -56,13 +63,6 @@ export type {
 	FontSelectionConfig,
 } from "../types/fontConfig"; // 字体类型定义
 export type {
-	ColorSchemeConfig,
-	ColorSpec,
-	ColorStyle,
-	TextureConfig,
-	TexturePreset,
-} from "../types/colorSchemeConfig"; // 配色方案类型定义
-export type {
 	UiThemeConfig,
 	UiThemeName,
 } from "../types/uiThemeConfig"; // 界面主题类型定义
@@ -80,8 +80,6 @@ export { colorSchemeConfig, textureConfig } from "./colorSchemeConfig"; // 配�
 export { commentConfig } from "./commentConfig"; // 评论系统配置
 export { coverImageConfig } from "./coverImageConfig"; // 封面图配置
 export { displaySettingsConfig } from "./displaySettingsConfig"; // 显示设置面板开关配置
-export { uiThemeConfig } from "./uiThemeConfig"; // 界面主题配置（动物岛风格 / 原生）
-export { vantaBackground } from "./vantaBackground"; // Vanta 动态背景配置（clouds2 云海）
 export { dynamicConfig } from "./dynamicConfig"; // 动态页面配置
 export { sakuraConfig } from "./effectsConfig"; // 动画特效配置（樱花等）
 export { expressiveCodeConfig } from "./expressiveCodeConfig"; // 代码高亮配置
@@ -106,3 +104,5 @@ export { sidebarLayoutConfig } from "./sidebarConfig"; // 侧边栏布局配置
 // 核心配置
 export { siteConfig } from "./siteConfig"; // 站点基础配置
 export { sponsorConfig } from "./sponsorConfig"; // 打赏配置
+export { uiThemeConfig } from "./uiThemeConfig"; // 界面主题配置（动物岛风格 / 原生）
+export { vantaBackground } from "./vantaBackground"; // Vanta 动态背景配置（clouds2 云海）

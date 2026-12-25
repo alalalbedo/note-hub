@@ -425,7 +425,6 @@ export const ja: Translation = {
 	[Key.cardBorder]: "カードのボーダーと影",
 	[Key.cardFollowTheme]: "カードのテーマカラー追随",
 
-
 	// 配色风格（Color Style / Color Spec）
 	[Key.colorStyle]: "カラースタイル",
 	[Key.colorStyleTonalSpot]: "トーン",

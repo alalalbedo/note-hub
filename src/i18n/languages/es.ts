@@ -424,7 +424,6 @@ export const es: Translation = {
 	[Key.cardBorder]: "Borde y sombra de tarjetas",
 	[Key.cardFollowTheme]: "Tarjetas con el color del tema",
 
-
 	// 配色风格（Color Style / Color Spec）
 	[Key.colorStyle]: "Estilo de color",
 	[Key.colorStyleTonalSpot]: "Tonal",

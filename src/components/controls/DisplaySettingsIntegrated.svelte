@@ -11,40 +11,48 @@ import {
 	applyPostCoverImageEnabledToDocument,
 	getDefaultBannerCarouselEnabled,
 	getDefaultBannerTitleEnabled,
+	getDefaultBubbleEnabled,
 	getDefaultCardBorderEnabled,
 	getDefaultCardFollowThemeEnabled,
 	getDefaultFullscreenCarouselEnabled,
 	getDefaultFullscreenLayout,
 	getDefaultGradientEnabled,
 	getDefaultHue,
+	getDefaultNavbarGlassBlur,
 	getDefaultOverlayBlur,
 	getDefaultOverlayCardOpacity,
 	getDefaultOverlayOpacity,
 	getDefaultPostCoverImageEnabled,
 	getDefaultSakuraEnabled,
-	getDefaultWavesEnabled,
-	getDefaultBubbleEnabled,
 	getDefaultVantaEnabled,
+	getDefaultWavesEnabled,
 	getHue,
 	getStoredBannerCarouselEnabled,
 	getStoredBannerTitleEnabled,
+	getStoredBubbleEnabled,
 	getStoredCardBorderEnabled,
 	getStoredCardDecorationMode,
 	getStoredCardFollowThemeEnabled,
 	getStoredFullscreenCarouselEnabled,
 	getStoredFullscreenLayout,
 	getStoredGradientEnabled,
+	getStoredNavbarGlassBlur,
+	getStoredNavbarGlassFrequency,
+	getStoredNavbarGlassScale,
 	getStoredOverlayBlur,
 	getStoredOverlayCardOpacity,
 	getStoredOverlayOpacity,
 	getStoredPostCoverImageEnabled,
 	getStoredSakuraEnabled,
+	getStoredVantaEnabled,
 	getStoredWallpaperMode,
 	getStoredWavesEnabled,
-	getStoredBubbleEnabled,
-	getStoredVantaEnabled,
+	NAVBAR_GLASS_DEFAULT_FREQUENCY,
+	NAVBAR_GLASS_DEFAULT_SCALE,
+	resetNavbarGlassSettings,
 	setBannerCarouselEnabled,
 	setBannerTitleEnabled,
+	setBubbleEnabled,
 	setCardBorderEnabled,
 	setCardDecorationMode,
 	setCardFollowThemeEnabled,
@@ -52,25 +60,17 @@ import {
 	setFullscreenLayout,
 	setGradientEnabled,
 	setHue,
+	setNavbarGlassBlur,
+	setNavbarGlassFrequency,
+	setNavbarGlassScale,
 	setOverlayBlur,
 	setOverlayCardOpacity,
 	setOverlayOpacity,
 	setPostCoverImageEnabled,
 	setSakuraEnabled,
+	setVantaEnabled,
 	setWallpaperMode,
 	setWavesEnabled,
-	setBubbleEnabled,
-	setVantaEnabled,
-	getDefaultNavbarGlassBlur,
-	getStoredNavbarGlassBlur,
-	getStoredNavbarGlassScale,
-	getStoredNavbarGlassFrequency,
-	NAVBAR_GLASS_DEFAULT_SCALE,
-	NAVBAR_GLASS_DEFAULT_FREQUENCY,
-	resetNavbarGlassSettings,
-	setNavbarGlassBlur,
-	setNavbarGlassScale,
-	setNavbarGlassFrequency,
 } from "@utils/setting-utils";
 import { onMount } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
@@ -84,20 +84,18 @@ import {
 	uiThemeConfig,
 	vantaBackground,
 } from "@/config";
-import type { FullscreenWallpaperLayout, WALLPAPER_MODE } from "@/types/config";
 import type {
 	ColorSpec,
 	ColorStyle,
 	TexturePreset,
 } from "@/types/colorSchemeConfig";
-import {
-	resolveDefaultFontMode,
-	resolveFontSwitchOptions,
-} from "@/utils/fontHelper";
+import type { FullscreenWallpaperLayout, WALLPAPER_MODE } from "@/types/config";
+import { isPresetPaletteTheme } from "@/types/uiThemeConfig";
 import {
 	buildSchemePreview,
 	COLOR_SPEC_ORDER,
 	COLOR_STYLE_ORDER,
+	getAvailableTexturePresets,
 	getColorSpec,
 	getColorStyle,
 	getDefaultColorSpec,
@@ -110,15 +108,17 @@ import {
 	setColorStyle,
 	setTextureOpacity,
 	setTexturePreset,
-	getAvailableTexturePresets,
 } from "@/utils/color-scheme-utils";
+import {
+	resolveDefaultFontMode,
+	resolveFontSwitchOptions,
+} from "@/utils/fontHelper";
 import {
 	getUiTheme,
 	isUiThemeSwitchable,
 	setUiTheme,
 	UI_THEME_OPTIONS,
 } from "@/utils/ui-theme-utils";
-import { isPresetPaletteTheme } from "@/types/uiThemeConfig";
 
 type OverlaySliderItem = {
 	key: "opacity" | "blur" | "cardOpacity";
@@ -399,9 +399,7 @@ const isGlassWaveSwitchable =
 		? liquidGlassSwitchableConfig
 		: (liquidGlassSwitchableConfig.wave ?? false);
 const hasLiquidGlassSettings =
-	isGlassBlurSwitchable ||
-	isGlassDistortionSwitchable ||
-	isGlassWaveSwitchable;
+	isGlassBlurSwitchable || isGlassDistortionSwitchable || isGlassWaveSwitchable;
 // 全屏壁纸模式的模糊渐变是否启用（按当前设备读取 fullscreen.blurRamp 配置，未配置默认开启）
 const isFullscreenBlurRampEnabled = $derived.by(() => {
 	const enable = backgroundWallpaper.fullscreen?.blurRamp?.enable;

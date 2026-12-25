@@ -5,7 +5,8 @@ export const announcementConfig: AnnouncementConfig = {
 	title: "📢 欢迎来访者",
 
 	// 公告内容
-	content: "👋🏻 Hi，我是 Albedo，欢迎来到我的笔记库！这里记录技术学习与个人整理。",
+	content:
+		"👋🏻 Hi，我是 Albedo，欢迎来到我的笔记库！这里记录技术学习与个人整理。",
 
 	// 是否允许用户关闭公告
 	closable: true,

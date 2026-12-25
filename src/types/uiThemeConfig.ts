@@ -30,7 +30,9 @@ export const PRESET_PALETTE_THEMES: readonly UiThemeName[] = [
 
 /** 当前界面主题是否使用自带色板（跳过 M3 配色 / 色相设置） */
 export function isPresetPaletteTheme(theme: string | undefined): boolean {
-	return theme !== undefined && (PRESET_PALETTE_THEMES as string[]).includes(theme);
+	return (
+		theme !== undefined && (PRESET_PALETTE_THEMES as string[]).includes(theme)
+	);
 }
 
 export type UiThemeConfig = {

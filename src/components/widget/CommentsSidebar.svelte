@@ -142,8 +142,7 @@ async function fetchTwikoo(): Promise<RecentComment[]> {
 		}
 	}
 
-	const paths =
-		commentPaths.length > 0 ? commentPaths : DEFAULT_COMMENT_PATHS;
+	const paths = commentPaths.length > 0 ? commentPaths : DEFAULT_COMMENT_PATHS;
 
 	const collect = async (group: string[]) => {
 		const batches = await Promise.all(
@@ -384,13 +383,10 @@ async function fetchArtalk(): Promise<RecentComment[]> {
 		offset: "0",
 		sort_by: "date_desc",
 	});
-	const response = await fetch(
-		`${base}/api/v2/comments?${params.toString()}`,
-		{
-			headers: { Accept: "application/json" },
-			signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-		},
-	);
+	const response = await fetch(`${base}/api/v2/comments?${params.toString()}`, {
+		headers: { Accept: "application/json" },
+		signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+	});
 	if (!response.ok) {
 		throw new Error(`Artalk request failed: ${response.status}`);
 	}
@@ -470,8 +466,7 @@ function getCommentPage(path?: string): { label: string; href: string } {
 			};
 		}
 
-		const label =
-			pathname.length > 26 ? `${pathname.slice(0, 25)}…` : pathname;
+		const label = pathname.length > 26 ? `${pathname.slice(0, 25)}…` : pathname;
 		return {
 			label,
 			href: url(`${pathname}${parsed.search}${parsed.hash}`),
@@ -527,7 +522,10 @@ function formatCommentTime(timestamp: number): string {
 			return relativeTimeFormat.format(-Math.floor(elapsed / 60_000), "minute");
 		}
 		if (elapsed < 86_400_000) {
-			return relativeTimeFormat.format(-Math.floor(elapsed / 3_600_000), "hour");
+			return relativeTimeFormat.format(
+				-Math.floor(elapsed / 3_600_000),
+				"hour",
+			);
 		}
 		return relativeTimeFormat.format(-Math.floor(elapsed / 86_400_000), "day");
 	}

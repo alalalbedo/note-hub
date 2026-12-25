@@ -426,7 +426,6 @@ export const ko: Translation = {
 	[Key.cardBorder]: "카드 테두리와 그림자",
 	[Key.cardFollowTheme]: "카드 테마 색상 따르기",
 
-
 	// 配色风格（Color Style / Color Spec）
 	[Key.colorStyle]: "색상 스타일",
 	[Key.colorStyleTonalSpot]: "톤 스팟",

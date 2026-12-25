@@ -5,8 +5,8 @@
  * 样式由 src/styles/themes/*.css 按该属性作用域加载。
  */
 
-import type { UiThemeName } from "../types/uiThemeConfig";
 import { uiThemeConfig } from "../config/uiThemeConfig";
+import type { UiThemeName } from "../types/uiThemeConfig";
 import { applyColorScheme, applyTexture } from "./color-scheme-utils";
 
 export const UI_THEME_STORAGE_KEY = "ui-theme";

@@ -13,7 +13,12 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 
 	leftComponents: [
 		{ type: "profile", enable: true, position: "top", showOnPostPage: true },
-		{ type: "announcement", enable: true, position: "top", showOnPostPage: true },
+		{
+			type: "announcement",
+			enable: true,
+			position: "top",
+			showOnPostPage: true,
+		},
 		{ type: "music", enable: true, position: "top", showOnPostPage: true },
 		{
 			type: "categories",
@@ -38,7 +43,12 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 	],
 
 	rightComponents: [
-		{ type: "timeGreeting", enable: true, position: "top", showOnPostPage: false },
+		{
+			type: "timeGreeting",
+			enable: true,
+			position: "top",
+			showOnPostPage: false,
+		},
 		{ type: "festival", enable: true, position: "top", showOnPostPage: false },
 		{ type: "weather", enable: true, position: "top", showOnPostPage: false },
 		{ type: "stats", enable: true, position: "top", showOnPostPage: false },
@@ -64,7 +74,12 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			showOnPostPage: true,
 			hideOnNonPostPage: true,
 		},
-		{ type: "schedule", enable: true, position: "sticky", showOnPostPage: false },
+		{
+			type: "schedule",
+			enable: true,
+			position: "sticky",
+			showOnPostPage: false,
+		},
 	],
 
 	mobileBottomComponents: [

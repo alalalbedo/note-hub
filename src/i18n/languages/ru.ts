@@ -429,7 +429,6 @@ export const ru: Translation = {
 	[Key.cardBorder]: "Рамка и тень карточек",
 	[Key.cardFollowTheme]: "Карточки跟随主题色",
 
-
 	// 配色风格（Color Style / Color Spec）
 	[Key.colorStyle]: "Стиль цвета",
 	[Key.colorStyleTonalSpot]: "Тональный",
