@@ -25,8 +25,12 @@ const showUmamiStats = Boolean(
 const hasRssLink = profileConfig.links.some(
 	(link) => link.name.toLowerCase() === "rss",
 );
-const socialLinks = [
-	...profileConfig.links,
+const socialLinks = profileConfig.links.map((item) => ({
+	...item,
+	url: item.url.startsWith("/") ? url(item.url) : item.url,
+}));
+const allSocialLinks = [
+	...socialLinks,
 	...(hasRssLink
 		? []
 		: [
@@ -56,7 +60,7 @@ const socialLinks = [
 		<div class="profile-name">{profileConfig.name}</div>
 		{profileConfig.bio && <p class="profile-bio">{profileConfig.bio}</p>}
 		<nav class="profile-socials" aria-label="个人社交链接">
-			{socialLinks.map((item) =>
+			{allSocialLinks.map((item) =>
 				item.url.startsWith("copy:") ? (
 					<button
 						class="profile-social profile-copy-button"

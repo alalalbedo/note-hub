@@ -7,6 +7,7 @@ import LyricsOverlay from "./LyricsOverlay.svelte";
 import ThreeScene from "./ThreeScene.svelte";
 import VisualizerControls from "./VisualizerControls.svelte";
 
+const base = import.meta.env.BASE_URL;
 const audioAnalyzer = new AudioAnalyzer();
 let sceneReady = $state(false);
 let backgroundColor = $state(
@@ -198,13 +199,13 @@ onDestroy(() => {
 	</div>
 
 	<nav class="music-navbar">
-		<a href="/" class="music-navbar-title" title="返回首页">Albedo Music</a>
+		<a href={base} class="music-navbar-title" title="返回首页">Albedo Music</a>
 		<div class="music-navbar-links">
-			<a href="/" class="music-navbar-link">首页</a>
-			<a href="/archive/" class="music-navbar-link">归档</a>
-			<a href="/about/" class="music-navbar-link">关于</a>
-			<a href="/friends/" class="music-navbar-link">友链</a>
-			<a href="/music/" class="music-navbar-link active">音乐</a>
+			<a href={base} class="music-navbar-link">首页</a>
+			<a href={`${base}archive/`} class="music-navbar-link">归档</a>
+			<a href={`${base}about/`} class="music-navbar-link">关于</a>
+			<a href={`${base}friends/`} class="music-navbar-link">友链</a>
+			<a href={`${base}music/`} class="music-navbar-link active">音乐</a>
 		</div>
 	</nav>
 

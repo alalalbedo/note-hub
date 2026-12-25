@@ -14,9 +14,10 @@ import {
 	placesFromContent,
 	placeToClient,
 } from "@/utils/places-utils";
+import { url } from "@/utils/url-utils";
 
 if (!siteConfig.pages.places) {
-	return Astro.redirect("/404/");
+	return Astro.redirect(url("/404"));
 }
 
 const now = new Date();

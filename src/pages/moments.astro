@@ -10,6 +10,7 @@ import {
 	REMOTE_FRIENDS_API_URL,
 	remoteFriendToFriendLink,
 } from "@/utils/friends-feed";
+import { url } from "@/utils/url-utils";
 
 // 本地配置友链
 const localFriends = getEnabledFriends();
@@ -146,7 +147,7 @@ const randomArticleItems = JSON.stringify(
 					<a
 						class="moments-random-article__link"
 						data-random-article-link
-						href="/posts/"
+						href={url("/archive/")}
 						aria-label="打开随机文章"
 					>
 						<strong data-random-article-title>正在挑选一篇文章…</strong>

@@ -53,7 +53,7 @@ const announcementsApiUrl = url("/api/public/announcements");
             (link) =>
               link.enable !== false && (
                 <a
-                  href={link.url}
+                  href={link.external ? link.url : url(link.url)}
                   target={link.external ? "_blank" : "_self"}
                   rel={link.external ? "noopener noreferrer" : undefined}
                   class="btn-regular rounded-lg px-3 py-1.5 text-sm font-medium active:scale-95 transition-transform"

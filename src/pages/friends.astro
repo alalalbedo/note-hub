@@ -32,13 +32,14 @@ import {
 	REMOTE_FRIENDS_API_URL,
 	remoteFriendToFriendLink,
 } from "@/utils/friends-feed";
+import { url } from "@/utils/url-utils";
 import "@/styles/pages/common.css";
 import "@/styles/pages/friends.css";
 import "@/styles/friends-magic-link.css";
 
 // 检查页面是否启用
 if (!siteConfig.pages.friends) {
-	return Astro.redirect("/404/");
+	return Astro.redirect(url("/404"));
 }
 
 // 友链“xxx 次”点击计数徽章：数据来自自建 Umami 的 friend-link-click 自定义事件聚合，

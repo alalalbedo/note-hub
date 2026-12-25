@@ -2,9 +2,10 @@
 import FriendsMagicPortal from "@components/friends/FriendsMagicPortal.astro";
 import { getEnabledFriends, siteConfig } from "@/config";
 import Layout from "@/layouts/Layout.astro";
+import { url } from "@/utils/url-utils";
 
 if (!siteConfig.pages.friends) {
-	return Astro.redirect("/404/");
+	return Astro.redirect(url("/404"));
 }
 
 const items = getEnabledFriends();

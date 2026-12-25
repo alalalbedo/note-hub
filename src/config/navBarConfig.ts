@@ -34,6 +34,15 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		children: [LinkPresets.Friends, LinkPresets.Guestbook],
 	});
 
+	// 动态（朋友圈 / 动态）
+	links.push({
+		name: "动态",
+		url: "#",
+		icon: "material-symbols:bolt-rounded",
+		keepDropdown: true,
+		children: [LinkPresets.Moments, LinkPresets.Dynamic],
+	});
+
 	// 我的
 	links.push({
 		name: "我的",

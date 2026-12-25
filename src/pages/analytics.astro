@@ -545,7 +545,6 @@ const commentPathList = [...commentPaths, ...postPaths];
 						</div>
 						<div class="analytics-comments__header-meta">
 							<span class="analytics-panel__badge">{commentProvider} · 最新 8 条</span>
-							<a href="/guestbook/">去留言板</a>
 						</div>
 					</header>
 					<ul class="analytics-comments__list" data-comments-list aria-live="polite">
@@ -571,7 +570,7 @@ const commentPathList = [...commentPaths, ...postPaths];
 				<span class="analytics-footer__eyebrow">A SMALL PUBLIC RECORD</span>
 				<strong>谢谢你来过，也谢谢你愿意留下几秒钟。</strong>
 			</div>
-			<a class="analytics-footer__link" href="/about/">回到关于我 <Icon is:inline name="material-symbols:arrow-outward-rounded" aria-hidden="true" /></a>
+			<a class="analytics-footer__link" href={`${import.meta.env.BASE_URL}about/`}>回到关于我 <Icon is:inline name="material-symbols:arrow-outward-rounded" aria-hidden="true" /></a>
 		</footer>
 	</section>
 
